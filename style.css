@@ -125,7 +125,40 @@ button:enabled:active {transform:scale(.97)}
 @keyframes curtain {from {opacity:0}}
 @keyframes zoom {from {opacity:0;transform:scale(.35) rotate(-6deg)}}
 @keyframes rays {to {transform:rotate(360deg)}}
+#victory {
+  width:100%;height:100%;max-width:none;max-height:none;
+  margin:0;padding:0;border:0;border-radius:0;overflow:hidden;
+}
+#victory::backdrop {background:#080e21}
+#victory[open] {animation:curtain .35s ease-out}
+#victory #show-board {
+  width:100%;height:100%;border-radius:0;padding:0;position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vmin;
+  background:radial-gradient(ellipse at 50% 42%,#334997,#131a43 55%,#070d20);
+  transform:none;filter:none;overflow:hidden;
+}
+#show-board > span:not(#confetti),#award {position:relative}
+.cup {font-size:14vmin;line-height:1.2;animation:zoom .65s ease-out}
+#award {
+  color:var(--gold);font-size:9vmin;letter-spacing:.25em;padding-left:.25em;
+  text-shadow:0 .06em #9e4307,0 0 .6em #ffb42080;
+}
+#champions {font-size:min(10vmin,6.7vw);animation:zoom .65s .15s ease-out both}
+#champions:has(> :nth-child(2)) {font-size:min(6.8vmin,6vw)}
+#champions span {display:flex;align-items:center;justify-content:center;gap:.4em;line-height:1.38}
+#champions i {width:.7em;height:.7em;border-radius:50%;box-shadow:0 0 0 .045em #fff}
+#score {color:var(--gold);font-size:5vmin}
+.hint {font-size:max(15px,2.6vmin);margin-top:2vmin;color:#d3e1ff}
+#confetti {position:absolute;inset:0;pointer-events:none}
+#confetti i {
+  position:absolute;top:-3vmin;width:1vmin;height:2vmin;
+  animation:fall linear 2;
+}
+@keyframes fall {
+  to {transform:translate(5vw,110vh) rotate(640deg) rotateY(900deg)}
+}
 @media (prefers-reduced-motion:reduce) {
+  #victory[open],.cup,#champions,#confetti i {animation:none}
   #chance,#chance::before,#chance b {animation:none}
 }
 @media (orientation:portrait) {
