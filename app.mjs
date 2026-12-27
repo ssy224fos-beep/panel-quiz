@@ -11,6 +11,64 @@ const editor = get('#editor')
 const chanceBanner = get('#chance')
 const inputs = []
 const drafts = []
+const finalButton = get('#final')
+const sampleImage = 'data:image/jpeg;base64,/* SAMPLE */'
+let questionImage = sampleImage
+let revealing = false
+
+const picker = get('#picture')
+const pictureStatus = get('#picture-status')
+get('#select-picture').onclick = () => picker.click()
+get('#sample').onclick = () => {
+  if (questionImage !== sampleImage) URL.revokeObjectURL(questionImage)
+  questionImage = sampleImage
+  get('#sample').hidden = true
+  pictureStatus.textContent = 'サンプルを使用'
+}
+picker.onchange = async () => {
+  const file = picker.files[0]
+  if (!file) return
+  picker.value = ''
+  const url = URL.createObjectURL(file)
+  const preview = new Image()
+  preview.src = url
+  const controls = document.querySelectorAll('#setup button')
+  for (const button of controls) button.disabled = true
+  try {
+    await preview.decode()
+    if (questionImage !== sampleImage) URL.revokeObjectURL(questionImage)
+    questionImage = url
+    get('#sample').hidden = false
+    pictureStatus.textContent = '選択した画像を使用'
+  } catch {
+    URL.revokeObjectURL(url)
+    pictureStatus.textContent = '読み込めませんでした。元の画像を使用します'
+  } finally {
+    for (const button of controls) button.disabled = false
+  }
+}
+
+finalButton.onclick = () => {
+  if (state.phase !== 'end') return
+  revealing = !revealing
+  render()
+}
+
+function flipTile(tile,index,delay) {
+  const card = document.createElement('div')
+  card.className = 'flip'
+  card.style.animationDelay = delay + 'ms'
+  const back = document.createElement('span')
+  // 盤面大の同じ画像をずらし、各パネルの範囲だけを切り出す。
+  const image = document.createElement('img')
+  image.alt = ''
+  image.src = questionImage
+  image.style.left = -(index % state.size)*100 + '%'
+  image.style.top = -Math.floor(index / state.size)*100 + '%'
+  back.append(image)
+  card.append(tile,back)
+  return card
+}
 
 function nameField(parent,c) {
   const label = document.createElement('label')
@@ -86,6 +144,7 @@ function celebrate() {
 for (const button of document.querySelectorAll('[data-size]')) {
   button.onclick = () => {
     state = start(Number(button.dataset.size))
+    revealing = false
     get('#setup').hidden = true
     get('main').hidden = false
     render()
@@ -95,6 +154,7 @@ for (const button of document.querySelectorAll('[data-size]')) {
 get('#undo').onclick = () => {
   if (history.length) {
     state = history.pop()
+    revealing = false
     render()
   }
 }
@@ -131,7 +191,14 @@ function render() {
   get('#phase').textContent = finished ? '最終結果' : chance ? 'アタックチャンス' : 'パネル選択'
   get('#left').textContent = '残り ' + remaining + ' 枚'
   const heading = get('h2')
-  if (finished) heading.textContent = winners(state).map(player).join('・') + ' 優勝！'
+  const leaders = finished ? winners(state) : []
+  finalButton.hidden = !finished
+  finalButton.textContent = revealing ? '最終盤面に戻る' : '最終問題'
+  get('#edit').hidden = revealing
+  if (revealing) {
+    get('#phase').textContent = '最終問題'
+    heading.textContent = '何の画像でしょう？'
+  } else if (finished) heading.textContent = leaders.map(player).join('・') + ' 優勝！'
   else if (removing) heading.textContent = '空けるパネルを選択'
   else if (color) heading.textContent = player(color) + ' が取れるパネル'
   else heading.textContent = '正解者の色を選択'
@@ -139,6 +206,7 @@ function render() {
 
   board.style.setProperty('--size',size)
   board.replaceChildren()
+  let delay = 0
   state.board.forEach((owner,i) => {
     const tile = document.createElement('button')
     tile.className = styles[owner]
@@ -149,7 +217,12 @@ function render() {
       tile.classList.add(removing ? 'target' : 'available')
       tile.onclick = () => choose(i)
     }
-    board.append(tile)
+    if (revealing && leaders.includes(owner)) {
+      board.append(flipTile(tile,i,delay))
+      delay += 120
+    } else {
+      board.append(tile)
+    }
   })
 
   teams.replaceChildren()
