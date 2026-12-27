@@ -2,6 +2,31 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {start, moves, play, winners} from './game.mjs'
 
+test('最終手で反転した後に優勝を判定する',()=>{
+  const before = {...start(4,1),used:true,board:[
+    0,2,2,1,
+    1,1,1,1,
+    1,2,2,2,
+    2,2,2,2
+  ]}
+  assert.deepEqual(winners(before),[2])
+  const after = play(before,0)
+  assert.equal(after.phase,'end')
+  assert.deepEqual(winners(after),[1])
+})
+
+test('最終手で4色が4枚ずつなら全員が優勝',()=>{
+  const before = {...start(4,4),used:true,board:[
+    0,1,1,1,
+    2,3,3,4,
+    2,3,3,4,
+    2,2,4,1
+  ]}
+  const after = play(before,0)
+  assert.equal(after.phase,'end')
+  assert.deepEqual(winners(after),[1,2,3,4])
+})
+
 test('初手と隣接', () => {
   assert.deepEqual(moves(start(4,1)), [5,6,9,10])
   const first = start(5,1)
