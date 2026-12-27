@@ -131,7 +131,40 @@ button:enabled:active {transform:scale(.97)}
 @keyframes curtain {from {opacity:0}}
 @keyframes zoom {from {opacity:0;transform:scale(.35) rotate(-6deg)}}
 @keyframes rays {to {transform:rotate(360deg)}}
+#victory {
+  width:100%;height:100%;max-width:none;max-height:none;
+  margin:0;padding:0;border:0;border-radius:0;overflow:hidden;
+}
+#victory::backdrop {background:#080e21}
+#victory[open] {animation:curtain .35s ease-out}
+#victory #show-board {
+  width:100%;height:100%;border-radius:0;padding:0;position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vmin;
+  background:radial-gradient(ellipse at 50% 42%,#334997,#131a43 55%,#070d20);
+  transform:none;filter:none;overflow:hidden;
+}
+#show-board > span:not(#confetti),#award {position:relative}
+.cup {font-size:14vmin;line-height:1.2;animation:zoom .65s ease-out}
+#award {
+  color:var(--gold);font-size:9vmin;letter-spacing:.25em;padding-left:.25em;
+  text-shadow:0 .06em #9e4307,0 0 .6em #ffb42080;
+}
+#champions {font-size:min(10vmin,6.7vw);animation:zoom .65s .15s ease-out both}
+#champions:has(> :nth-child(2)) {font-size:min(6.8vmin,6vw)}
+#champions span {display:flex;align-items:center;justify-content:center;gap:.4em;line-height:1.38}
+#champions i {width:.7em;height:.7em;border-radius:50%;box-shadow:0 0 0 .045em #fff}
+#score {color:var(--gold);font-size:5vmin}
+.hint {font-size:max(15px,2.6vmin);margin-top:2vmin;color:#d3e1ff}
+#confetti {position:absolute;inset:0;pointer-events:none}
+#confetti i {
+  position:absolute;top:-3vmin;width:1vmin;height:2vmin;
+  animation:fall linear 2;
+}
+@keyframes fall {
+  to {transform:translate(5vw,110vh) rotate(640deg) rotateY(900deg)}
+}
 @media (prefers-reduced-motion:reduce) {
+  #victory[open],.cup,#champions,#confetti i {animation:none}
   #chance,#chance::before,#chance b {animation:none}
 }
 @media (orientation:portrait) {
@@ -186,6 +219,16 @@ button:enabled:active {transform:scale(.97)}
   <b>アタックチャンス</b>
   <span>タップで進む</span>
 </button>
+<dialog id="victory" aria-labelledby="award">
+  <button id="show-board">
+    <span id="confetti" aria-hidden="true"></span>
+    <span class="cup" aria-hidden="true">🏆</span>
+    <strong id="award"></strong>
+    <span id="champions"></span>
+    <span id="score"></span>
+    <span class="hint">タップで最終盤面を見る</span>
+  </button>
+</dialog>
 <script>
 'use strict'
 const colors = [1,2,3,4]
@@ -321,6 +364,36 @@ function dismissChance() {
 }
 chanceBanner.onclick = dismissChance
 
+const victory = get('#victory')
+get('#show-board').onclick = () => victory.close()
+
+function celebrate() {
+  const leaders = winners(state)
+  get('#award').textContent = leaders.length > 1 ? '同点優勝' : '優勝'
+  get('#score').textContent = count(state,leaders[0]) + ' 枚獲得'
+  const champions = get('#champions')
+  champions.replaceChildren()
+  for (const c of leaders) {
+    const row = document.createElement('span')
+    const dot = document.createElement('i')
+    dot.className = styles[c]
+    dot.setAttribute('aria-label',names[c])
+    row.append(dot,player(c))
+    champions.append(row)
+  }
+  const confetti = get('#confetti')
+  confetti.replaceChildren()
+  for (let i=0; i<72; i++) {
+    const piece = document.createElement('i')
+    piece.style.left = Math.random()*100 + '%'
+    piece.style.background = ['#ffe271','#ff6377','#64e1b1','#fff','#66bcff'][i%5]
+    piece.style.animationDelay = Math.random()*2 + 's'
+    piece.style.animationDuration = 2.5 + Math.random()*2 + 's'
+    confetti.append(piece)
+  }
+  victory.showModal()
+}
+
 for (const button of document.querySelectorAll('[data-size]')) {
   button.onclick = () => {
     state = start(Number(button.dataset.size))
@@ -350,7 +423,9 @@ function choose(index) {
   history.push(state)
   state = next
   render()
-  if (!state.used && count(state,0) === state.size) {
+  if (state.phase === 'end') {
+    celebrate()
+  } else if (!state.used && count(state,0) === state.size) {
     chanceBanner.hidden = false
     chanceBanner.focus({preventScroll:true})
     timer = setTimeout(dismissChance,3200)
