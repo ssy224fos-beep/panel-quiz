@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>パネルクイズ</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<section id="setup">
+  <h1>パネルクイズ</h1>
+  <fieldset>
+    <legend>回答者の名前（任意）</legend>
+    <div id="players"></div>
+  </fieldset>
+  <p>盤面のサイズを選んでください</p>
+  <div class="sizes">
+    <button data-size="4">4×4<small>16枚</small></button>
+    <button data-size="5">5×5<small>25枚</small></button>
+  </div>
+</section>
+<main hidden>
+  <div id="board" aria-label="パネル"></div>
+  <aside>
+    <header><b id="phase"></b><small id="left"></small></header>
+    <h2 aria-live="polite"></h2>
+    <div id="teams"></div>
+    <button id="edit">✎ 名前を変更</button>
+    <footer>
+      <button id="undo">↶ 1手戻す</button>
+      <button id="reset">最初に戻る</button>
+    </footer>
+  </aside>
+</main>
+<dialog id="editor">
+  <h2>回答者の名前</h2>
+  <div id="edits"></div>
+  <footer>
+    <button id="cancel">キャンセル</button>
+    <button id="save">決定</button>
+  </footer>
+</dialog>
+<button id="chance" hidden>
+  <small>次の正解者に</small>
+  <b>アタックチャンス</b>
+  <span>タップで進む</span>
+</button>
+<script>
+'use strict'
+// GAME
+// APP
+</script>
+</body>
+</html>
