@@ -13,6 +13,13 @@
     <legend>回答者の名前（任意）</legend>
     <div id="players"></div>
   </fieldset>
+  <div id="picture-settings">
+    <span>最終問題の画像</span>
+    <button id="select-picture">画像を変更</button>
+    <input type="file" id="picture" accept="image/jpeg,image/png,image/webp" hidden>
+    <button id="sample" hidden>サンプルに戻す</button>
+  </div>
+  <small id="picture-status" role="status">サンプルを使用</small>
   <p>盤面のサイズを選んでください</p>
   <div class="sizes">
     <button data-size="4">4×4<small>16枚</small></button>
@@ -25,6 +32,7 @@
     <header><b id="phase"></b><small id="left"></small></header>
     <h2 aria-live="polite"></h2>
     <div id="teams"></div>
+    <button id="final" hidden>最終問題</button>
     <button id="edit">✎ 名前を変更</button>
     <footer>
       <button id="undo">↶ 1手戻す</button>
