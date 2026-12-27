@@ -1,0 +1,85 @@
+* {box-sizing:border-box}
+:root {
+  --unit:min(1dvh, .73vw);
+  --gold:#ffe271;
+  --ink:#101931;
+  font: bold calc(2.6 * var(--unit)) Arial, "Hiragino Kaku Gothic ProN", sans-serif;
+  color:white;
+  background:#080e21;
+}
+body {
+  margin:0;
+  min-height:100dvh;
+  display:grid;
+  place-items:center;
+  background:radial-gradient(ellipse at 30% 30%,#213967,#080e21 75%);
+}
+[hidden]{display:none}
+button {
+  font:inherit;
+  color:inherit;
+  border:0;
+  border-radius:.45rem;
+  background:#26395e;
+  box-shadow:inset 0 -.2rem #0002;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+button:disabled {cursor:default;opacity:1}
+button:focus-visible {outline:3px dashed white;outline-offset:2px}
+#setup {text-align:center}
+h1 {font-size:3rem;margin:0}
+#setup p {color:#c7d8f4;margin:1rem 0 2rem}
+.sizes,main,header,footer,#teams button {display:flex;align-items:center;justify-content:space-between}
+.sizes {gap:1rem}
+.sizes button {font-size:2.6rem;padding:1rem 2.4rem;background:#234db2}
+.sizes button:first-child {background:var(--gold);color:var(--ink)}
+.sizes small {display:block;margin-top:.35rem}
+main {gap:1.55rem}
+#board {
+  width:35rem;
+  aspect-ratio:1;
+  display:grid;
+  grid-template-columns:repeat(var(--size),1fr);
+  grid-template-rows:repeat(var(--size),1fr);
+  gap:.42rem;
+}
+#board button {
+  padding:0;
+  font:900 2.85rem Arial,sans-serif;
+  background:linear-gradient(#374a70,#243657);
+  box-shadow:inset 0 0 0 1px #ffffff30,0 .18rem #070c18;
+}
+.red {background:#e83248!important}
+.green {background:#00844c!important}
+.white {background:#f3f6ff!important;color:var(--ink)}
+.blue {background:#1959dd!important}
+#board .available {background:var(--gold);color:var(--ink)}
+#board .target {
+  outline:.27rem solid var(--gold);
+  outline-offset:-.27rem;
+  box-shadow:0 0 .5rem #ffd638aa;
+}
+aside {width:15.5rem}
+header {color:var(--gold);font-size:1.13rem}
+small {font-size:.88rem}
+h2 {font-size:1.24rem;margin:.42rem 0 1rem;text-wrap:balance}
+#teams {display:grid;gap:.78rem}
+#teams button {
+  height:4.7rem;
+  font-size:1.4rem;
+  padding:0 1rem;
+}
+#teams [aria-pressed=true] {outline:.22rem solid var(--gold);outline-offset:.13rem}
+#teams [aria-pressed=true] b::after {content:" ✓"}
+strong {font-size:2.22rem}
+footer {margin-top:1rem;gap:.4rem}
+footer button {flex:1;font-size:.84rem;min-height:max(44px,2.5rem);padding:0}
+footer button:disabled {color:#9cabc6}
+@media (orientation:portrait) {
+  :root {--unit:min(1.02vw, .59dvh)}
+  main {flex-direction:column}
+  aside {width:35rem}
+  #teams {grid-template-columns:repeat(2,1fr)}
+  footer button {font-size:1.25rem}
+}
