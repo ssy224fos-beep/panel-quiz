@@ -1,0 +1,86 @@
+import { start, moves, play, count, winners, colors } from './game.mjs'
+
+const names = ['空き','赤','緑','白','青']
+const styles = ['empty','red','green','white','blue']
+const get = selector => document.querySelector(selector)
+const board = get('#board')
+const teams = get('#teams')
+const history = []
+let state
+
+for (const button of document.querySelectorAll('[data-size]')) {
+  button.onclick = () => {
+    state = start(Number(button.dataset.size))
+    get('#setup').hidden = true
+    get('main').hidden = false
+    render()
+  }
+}
+
+get('#undo').onclick = () => {
+  if (history.length) {
+    state = history.pop()
+    render()
+  }
+}
+
+get('#reset').onclick = () => {
+  if (history.length && !confirm('現在のゲームを終了し、サイズ選択に戻りますか？')) return
+  history.length = 0
+  get('main').hidden = true
+  get('#setup').hidden = false
+}
+
+function choose(index) {
+  const next = play(state,index)
+  if (next === state) return
+  history.push(state)
+  state = next
+  render()
+}
+
+function render() {
+  const { size, color, phase, used } = state
+  const remaining = count(state,0)
+  const removing = phase === 'remove'
+  const finished = phase === 'end'
+  const chance = removing || (!used && remaining === size)
+  const options = moves(state)
+  get('#phase').textContent = finished ? '最終結果' : chance ? 'アタックチャンス' : 'パネル選択'
+  get('#left').textContent = '残り ' + remaining + ' 枚'
+  const heading = get('h2')
+  if (finished) heading.textContent = winners(state).map(c => names[c]).join('・') + ' 優勝！'
+  else if (removing) heading.textContent = '空けるパネルを選択'
+  else if (color) heading.textContent = names[color] + ' が取れるパネル'
+  else heading.textContent = '正解者の色を選択'
+  get('#undo').disabled = !history.length
+
+  board.style.setProperty('--size',size)
+  board.replaceChildren()
+  state.board.forEach((owner,i) => {
+    const tile = document.createElement('button')
+    tile.className = styles[owner]
+    tile.textContent = i+1
+    tile.setAttribute('aria-label',(i+1)+'番 '+names[owner])
+    tile.disabled = !options.includes(i)
+    if (!tile.disabled) {
+      tile.classList.add(removing ? 'target' : 'available')
+      tile.onclick = () => choose(i)
+    }
+    board.append(tile)
+  })
+
+  teams.replaceChildren()
+  for (const c of colors) {
+    const button = document.createElement('button')
+    button.className = styles[c]
+    button.disabled = phase !== 'take'
+    button.setAttribute('aria-pressed',color === c)
+    button.innerHTML = '<b>'+names[c]+'</b><span><strong>'+count(state,c)+'</strong> <small>枚</small></span>'
+    button.onclick = () => {
+      state = {...state,color:c}
+      render()
+    }
+    teams.append(button)
+  }
+}
