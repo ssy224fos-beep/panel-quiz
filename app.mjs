@@ -7,6 +7,51 @@ const board = get('#board')
 const teams = get('#teams')
 const history = []
 let state
+const editor = get('#editor')
+const chanceBanner = get('#chance')
+const inputs = []
+const drafts = []
+
+function nameField(parent,c) {
+  const label = document.createElement('label')
+  const badge = document.createElement('span')
+  badge.className = styles[c]
+  badge.textContent = names[c]
+  const input = document.createElement('input')
+  input.placeholder = '名前を入力'
+  input.maxLength = 12
+  input.autocomplete = 'off'
+  label.append(badge,input)
+  parent.append(label)
+  return input
+}
+
+for (const c of colors) {
+  inputs[c] = nameField(get('#players'),c)
+  drafts[c] = nameField(get('#edits'),c)
+}
+
+function player(c) {
+  return inputs[c].value.trim() || names[c]
+}
+
+get('#edit').onclick = () => {
+  for (const c of colors) drafts[c].value = inputs[c].value
+  editor.showModal()
+}
+get('#cancel').onclick = () => editor.close()
+get('#save').onclick = () => {
+  for (const c of colors) inputs[c].value = drafts[c].value
+  editor.close()
+  render()
+}
+
+let timer
+function dismissChance() {
+  clearTimeout(timer)
+  chanceBanner.hidden = true
+}
+chanceBanner.onclick = dismissChance
 
 for (const button of document.querySelectorAll('[data-size]')) {
   button.onclick = () => {
@@ -37,6 +82,11 @@ function choose(index) {
   history.push(state)
   state = next
   render()
+  if (!state.used && count(state,0) === state.size) {
+    chanceBanner.hidden = false
+    chanceBanner.focus({preventScroll:true})
+    timer = setTimeout(dismissChance,3200)
+  }
 }
 
 function render() {
@@ -49,9 +99,9 @@ function render() {
   get('#phase').textContent = finished ? '最終結果' : chance ? 'アタックチャンス' : 'パネル選択'
   get('#left').textContent = '残り ' + remaining + ' 枚'
   const heading = get('h2')
-  if (finished) heading.textContent = winners(state).map(c => names[c]).join('・') + ' 優勝！'
+  if (finished) heading.textContent = winners(state).map(player).join('・') + ' 優勝！'
   else if (removing) heading.textContent = '空けるパネルを選択'
-  else if (color) heading.textContent = names[color] + ' が取れるパネル'
+  else if (color) heading.textContent = player(color) + ' が取れるパネル'
   else heading.textContent = '正解者の色を選択'
   get('#undo').disabled = !history.length
 
@@ -76,7 +126,11 @@ function render() {
     button.className = styles[c]
     button.disabled = phase !== 'take'
     button.setAttribute('aria-pressed',color === c)
-    button.innerHTML = '<b>'+names[c]+'</b><span><strong>'+count(state,c)+'</strong> <small>枚</small></span>'
+    const label = document.createElement('b')
+    label.textContent = player(c)
+    const score = document.createElement('span')
+    score.innerHTML = '<strong>'+count(state,c)+'</strong> <small>枚</small>'
+    button.append(label,score)
     button.onclick = () => {
       state = {...state,color:c}
       render()
