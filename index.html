@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>パネルクイズ</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<section id="setup">
+  <h1>パネルクイズ</h1>
+  <p>盤面のサイズを選んでください</p>
+  <div class="sizes">
+    <button data-size="4">4×4<small>16枚</small></button>
+    <button data-size="5">5×5<small>25枚</small></button>
+  </div>
+</section>
+<main hidden>
+  <div id="board" aria-label="パネル"></div>
+  <aside>
+    <header><b id="phase"></b><small id="left"></small></header>
+    <h2 aria-live="polite"></h2>
+    <div id="teams"></div>
+    <footer>
+      <button id="undo">↶ 1手戻す</button>
+      <button id="reset">最初に戻る</button>
+    </footer>
+  </aside>
+</main>
+</body>
+</html>
