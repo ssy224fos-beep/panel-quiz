@@ -1,6 +1,6 @@
 * {box-sizing:border-box}
 :root {
-  --unit:min(1dvh, .73vw);
+  --unit:min(1vh, .73vw);
   --gold:#ffe271;
   --ink:#101931;
   font: bold calc(2.6 * var(--unit)) Arial, "Hiragino Kaku Gothic ProN", sans-serif;
@@ -9,6 +9,7 @@
 }
 body {
   margin:0;
+  min-height:100vh;
   min-height:100dvh;
   display:grid;
   place-items:center;
@@ -76,10 +77,65 @@ strong {font-size:2.22rem}
 footer {margin-top:1rem;gap:.4rem}
 footer button {flex:1;font-size:.84rem;min-height:max(44px,2.5rem);padding:0}
 footer button:disabled {color:#9cabc6}
+@supports (height:1dvh) {
+  :root {--unit:min(1dvh,.73vw)}
+}
+fieldset {border:0;margin:1.3rem auto;padding:0}
+legend {margin:auto;color:#c7d8f4;padding-bottom:.7rem}
+#players,#edits {display:grid;gap:.55rem}
+#players {grid-template-columns:repeat(2,1fr)}
+label {display:flex;align-items:center;background:#26395e;border-radius:.45rem;padding:.3rem}
+label span {width:2.5rem;line-height:2.5rem;border-radius:.32rem;text-align:center}
+input {
+  width:10.5rem;min-width:0;border:0;background:transparent;color:white;
+  font:inherit;font-size:max(16px,1rem);padding:.5rem;
+}
+input::placeholder {color:#bccce7}
+dialog {background:var(--ink);color:white;border:1px solid #60779e;border-radius:1rem;padding:1.35rem}
+dialog::backdrop {background:#030a20cd}
+#edits input {width:min(16rem,55vw)}
+#save {background:var(--gold);color:var(--ink)}
+#teams button b {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:8.8rem}
+#teams button span {flex-shrink:0}
+h2 {overflow-wrap:anywhere}
+#edit {width:100%;margin-top:.7rem;padding:.4rem;font-size:.85rem;background:transparent;color:#d1def5}
+aside footer {margin-top:.3rem}
+button:enabled:hover {filter:brightness(1.13)}
+button:enabled:active {transform:scale(.97)}
+#chance:not([hidden]) {
+  position:fixed;inset:0;z-index:10;width:100%;height:100%;
+  border-radius:0;overflow:hidden;
+  display:grid;place-content:center;justify-items:center;gap:4vmin;
+  background:radial-gradient(ellipse,#a92c25 0%,#670d34 44%,#100d29 83%);
+  animation:curtain .32s ease-out;
+}
+#chance::before {
+  content:"";position:absolute;inset:-100vmax;
+  background:repeating-conic-gradient(#ffd84a24 0deg 6deg,transparent 6deg 15deg);
+  animation:rays 16s linear infinite;
+}
+#chance>* {position:relative}
+#chance small {font-size:5vmin;letter-spacing:.18em}
+#chance b {
+  color:var(--gold);font-size:min(14vh,10.6vw);font-weight:1000;
+  letter-spacing:-.04em;text-shadow:0 .05em #a53910,0 .1em #370919,0 0 .5em #ff8b17;
+  animation:zoom .65s cubic-bezier(.2,1.5,.4,1) both;
+}
+#chance span {margin-top:6vmin;font-size:max(16px,2.6vmin)}
+@keyframes curtain {from {opacity:0}}
+@keyframes zoom {from {opacity:0;transform:scale(.35) rotate(-6deg)}}
+@keyframes rays {to {transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce) {
+  #chance,#chance::before,#chance b {animation:none}
+}
 @media (orientation:portrait) {
+  :root {--unit:min(1.02vw, .59vh)}
   :root {--unit:min(1.02vw, .59dvh)}
   main {flex-direction:column}
   aside {width:35rem}
   #teams {grid-template-columns:repeat(2,1fr)}
   footer button {font-size:1.25rem}
+  #players {grid-template-columns:1fr}
+  #players input {flex:1}
+  #edit {font-size:1.3rem}
 }
