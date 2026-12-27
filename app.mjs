@@ -53,6 +53,36 @@ function dismissChance() {
 }
 chanceBanner.onclick = dismissChance
 
+const victory = get('#victory')
+get('#show-board').onclick = () => victory.close()
+
+function celebrate() {
+  const leaders = winners(state)
+  get('#award').textContent = leaders.length > 1 ? '同点優勝' : '優勝'
+  get('#score').textContent = count(state,leaders[0]) + ' 枚獲得'
+  const champions = get('#champions')
+  champions.replaceChildren()
+  for (const c of leaders) {
+    const row = document.createElement('span')
+    const dot = document.createElement('i')
+    dot.className = styles[c]
+    dot.setAttribute('aria-label',names[c])
+    row.append(dot,player(c))
+    champions.append(row)
+  }
+  const confetti = get('#confetti')
+  confetti.replaceChildren()
+  for (let i=0; i<72; i++) {
+    const piece = document.createElement('i')
+    piece.style.left = Math.random()*100 + '%'
+    piece.style.background = ['#ffe271','#ff6377','#64e1b1','#fff','#66bcff'][i%5]
+    piece.style.animationDelay = Math.random()*2 + 's'
+    piece.style.animationDuration = 2.5 + Math.random()*2 + 's'
+    confetti.append(piece)
+  }
+  victory.showModal()
+}
+
 for (const button of document.querySelectorAll('[data-size]')) {
   button.onclick = () => {
     state = start(Number(button.dataset.size))
@@ -82,7 +112,9 @@ function choose(index) {
   history.push(state)
   state = next
   render()
-  if (!state.used && count(state,0) === state.size) {
+  if (state.phase === 'end') {
+    celebrate()
+  } else if (!state.used && count(state,0) === state.size) {
     chanceBanner.hidden = false
     chanceBanner.focus({preventScroll:true})
     timer = setTimeout(dismissChance,3200)
