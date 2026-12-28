@@ -12,6 +12,7 @@ const chanceBanner = get('#chance')
 const inputs = []
 const drafts = []
 const finalButton = get('#final')
+const answerButton = get('#answer')
 const sampleImage = 'data:image/jpeg;base64,/* SAMPLE */'
 let questionImage = sampleImage
 let revealing = false
@@ -54,6 +55,42 @@ finalButton.onclick = () => {
   render()
 }
 
+// 盤面を作り直した場合は、古い演出の完了通知を無視する。
+async function afterFlips(lastCard,done) {
+  if (lastCard) {
+    const animations = lastCard.getAnimations()
+    await Promise.allSettled(animations.map(animation => animation.finished))
+    if (!board.contains(lastCard)) return
+  }
+  done()
+}
+
+answerButton.onclick = () => {
+  if (!revealing || answerButton.hidden) return
+  answerButton.hidden = true
+  flipPanels(() => true,() => {
+    const image = document.createElement('img')
+    image.src = questionImage
+    image.alt = '最終問題の正解画像'
+    image.className = 'answer-image'
+    board.replaceChildren(image)
+    get('#phase').textContent = '正解発表'
+    get('h2').textContent = '正解はこちら！'
+  })
+}
+
+function flipPanels(include,done) {
+  let lastCard
+  let delay = 0
+  state.board.forEach((owner,index) => {
+    const tile = board.children[index]
+    if (tile.tagName !== 'BUTTON' || !include(owner)) return
+    lastCard = flipTile(tile,index,delay)
+    delay += 120
+  })
+  afterFlips(lastCard,done)
+}
+
 function flipTile(tile,index,delay) {
   const card = document.createElement('div')
   card.className = 'flip'
@@ -66,6 +103,7 @@ function flipTile(tile,index,delay) {
   image.style.left = -(index % state.size)*100 + '%'
   image.style.top = -Math.floor(index / state.size)*100 + '%'
   back.append(image)
+  tile.replaceWith(card)
   card.append(tile,back)
   return card
 }
@@ -193,6 +231,7 @@ function render() {
   const heading = get('h2')
   const leaders = finished ? winners(state) : []
   finalButton.hidden = !finished
+  answerButton.hidden = true
   finalButton.textContent = revealing ? '最終盤面に戻る' : '最終問題'
   get('#edit').hidden = revealing
   if (revealing) {
@@ -206,7 +245,6 @@ function render() {
 
   board.style.setProperty('--size',size)
   board.replaceChildren()
-  let delay = 0
   state.board.forEach((owner,i) => {
     const tile = document.createElement('button')
     tile.className = styles[owner]
@@ -217,13 +255,11 @@ function render() {
       tile.classList.add(removing ? 'target' : 'available')
       tile.onclick = () => choose(i)
     }
-    if (revealing && leaders.includes(owner)) {
-      board.append(flipTile(tile,i,delay))
-      delay += 120
-    } else {
-      board.append(tile)
-    }
+    board.append(tile)
   })
+  if (revealing) {
+    flipPanels(owner => leaders.includes(owner),() => { answerButton.hidden = false })
+  }
 
   teams.replaceChildren()
   for (const c of colors) {
