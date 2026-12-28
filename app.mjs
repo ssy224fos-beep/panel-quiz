@@ -1,4 +1,5 @@
-import { start, moves, play, count, winners, colors } from './game.mjs'
+import { startMatch, moves, applyPanel, count, winners, colors, selectQuestion } from './game.mjs'
+import { categories, attackQuestion } from './questions.mjs'
 
 const names = ['空き','赤','緑','白','青']
 const styles = ['empty','red','green','white','blue']
@@ -7,6 +8,10 @@ const board = get('#board')
 const teams = get('#teams')
 const history = []
 let state
+let previewing = false
+let picking = false
+let byJanken = false
+let showSolution = false
 const editor = get('#editor')
 const chanceBanner = get('#chance')
 const inputs = []
@@ -75,7 +80,7 @@ answerButton.onclick = () => {
     image.className = 'answer-image'
     board.replaceChildren(image)
     get('#phase').textContent = '正解発表'
-    get('h2').textContent = '正解はこちら！'
+    get('main h2').textContent = '正解はこちら！'
   })
 }
 
@@ -131,7 +136,7 @@ function player(c) {
   return inputs[c].value.trim() || names[c]
 }
 
-get('#edit').onclick = () => {
+get('#quiz-edit').onclick = get('#edit').onclick = () => {
   for (const c of colors) drafts[c].value = inputs[c].value
   editor.showModal()
 }
@@ -181,45 +186,165 @@ function celebrate() {
 
 for (const button of document.querySelectorAll('[data-size]')) {
   button.onclick = () => {
-    state = start(Number(button.dataset.size))
+    state = startMatch(Number(button.dataset.size))
+    resetStep()
     revealing = false
     get('#setup').hidden = true
-    get('main').hidden = false
     render()
   }
 }
 
-get('#undo').onclick = () => {
+get('#quiz-undo').onclick = get('#undo').onclick = () => {
   if (history.length) {
     state = history.pop()
+    resetStep()
     revealing = false
     render()
   }
 }
 
-get('#reset').onclick = () => {
+get('#quit').onclick = get('#reset').onclick = () => {
   if (history.length && !confirm('現在のゲームを終了し、サイズ選択に戻りますか？')) return
   history.length = 0
+  dismissChance()
+  get('#quiz').hidden = true
   get('main').hidden = true
   get('#setup').hidden = false
 }
 
 function choose(index) {
-  const next = play(state,index)
+  const next = applyPanel(state,index)
   if (next === state) return
   history.push(state)
   state = next
+  resetStep()
   render()
   if (state.phase === 'end') {
     celebrate()
-  } else if (!state.used && count(state,0) === state.size) {
+  } else if (state.current === 'attack' && state.phase === 'take') {
     chanceBanner.hidden = false
     chanceBanner.focus({preventScroll:true})
     timer = setTimeout(dismissChance,3200)
   }
 }
 
+function resetStep() {
+  previewing = false
+  picking = false
+  byJanken = false
+  showSolution = false
+}
+
+function selectPlayer(janken) {
+  picking = true
+  byJanken = janken
+  render()
+}
+get('#correct').onclick = () => selectPlayer(false)
+get('#miss').onclick = () => selectPlayer(true)
+get('#show-solution').onclick = () => {
+  showSolution = !showSolution
+  render()
+}
+get('#peek').onclick = () => {
+  previewing = true
+  render()
+}
+get('#previous').onclick = () => {
+  if (previewing) previewing = false
+  else {
+    state = {...state,color:0}
+    picking = true
+  }
+  render()
+}
+get('#back-step').onclick = () => {
+  if (picking) picking = false
+  else if (state.current !== 'attack') {
+    state = {...state,current:null}
+    resetStep()
+  }
+  render()
+}
+
+function renderMenu(size,asked) {
+  const menu = get('#menu')
+  menu.replaceChildren()
+  menu.style.setProperty('--size',size)
+  const genres = categories.slice(0,size)
+  const axis = document.createElement('small')
+  axis.textContent = '難易度'
+  menu.append(axis)
+  for (const genre of genres) {
+    const title = document.createElement('b')
+    title.textContent = genre.name
+    menu.append(title)
+  }
+  for (let level=0;level<size;level++) {
+    const rank = document.createElement('span')
+    rank.textContent = '★'.repeat(level+1)
+    menu.append(rank)
+    genres.forEach((genre,column) => {
+      const id = level*size+column
+      const tile = document.createElement('button')
+      tile.disabled = asked.includes(id)
+      tile.textContent = tile.disabled ? '✓' : id+1
+      tile.setAttribute('aria-label',(id+1)+'番 '+genre.name+' 難易度'+(level+1)+(tile.disabled?' 出題済み':''))
+      tile.onclick = () => {
+        state = selectQuestion(state,id)
+        render()
+      }
+      menu.append(tile)
+    })
+  }
+}
+
+function renderQuiz() {
+  const {size,asked,current,used} = state
+  const selecting = current === null
+  const attack = current === 'attack'
+  const number = asked.length + Number(used) + 1
+  get('#progress').textContent = '第'+number+'問 / 全'+(size*size+1)+'問'
+  get('#step').textContent = selecting ? '問題を選択' : picking ?
+    (byJanken ? 'じゃんけんの勝者を選択' : '正解者を選択') : attack ? 'アタックチャンス' : '問題'
+  get('#menu').hidden = !selecting
+  get('#prompt').hidden = selecting || picking
+  get('#judge').hidden = !picking
+  get('#back-step').hidden = selecting || (attack && !picking)
+  get('#back-step').textContent = picking ? '問題に戻る' : '選び直す'
+  get('#quiz-undo').disabled = !history.length
+  if (selecting) return renderMenu(size,asked)
+  if (picking) {
+    get('#instruction').textContent = byJanken ? 'じゃんけんで勝った人がパネルを取ります' : 'パネルを取る人を選んでください'
+    const list = get('#respondents')
+    list.replaceChildren()
+    for (const c of colors) {
+      const button = document.createElement('button')
+      button.className = styles[c]
+      button.textContent = player(c)
+      button.onclick = () => {
+        state = {...state,color:c}
+        render()
+      }
+      list.append(button)
+    }
+    return
+  }
+  const level = Math.floor(current / size)
+  const genre = categories[current % size]
+  const [question,answer] = attack ? attackQuestion : genre.items[level]
+  get('#category').textContent = attack ? '特別問題' : genre.name+'　'+'★'.repeat(level+1)
+  get('#question').textContent = question
+  get('#solution').hidden = !showSolution
+  get('#solution').textContent = showSolution ? '答え　'+answer : ''
+  get('#show-solution').textContent = showSolution ? '答えを隠す' : '答えを見る'
+}
+
 function render() {
+  const quiz = !previewing && !state.color && state.phase === 'take'
+  get('#quiz').hidden = !quiz
+  get('main').hidden = quiz
+  if (quiz) return renderQuiz()
   const { size, color, phase, used } = state
   const remaining = count(state,0)
   const removing = phase === 'remove'
@@ -228,7 +353,7 @@ function render() {
   const options = moves(state)
   get('#phase').textContent = finished ? '最終結果' : chance ? 'アタックチャンス' : 'パネル選択'
   get('#left').textContent = '残り ' + remaining + ' 枚'
-  const heading = get('h2')
+  const heading = get('main h2')
   const leaders = finished ? winners(state) : []
   finalButton.hidden = !finished
   answerButton.hidden = true
@@ -238,9 +363,12 @@ function render() {
     get('#phase').textContent = '最終問題'
     heading.textContent = '何の画像でしょう？'
   } else if (finished) heading.textContent = leaders.map(player).join('・') + ' 優勝！'
-  else if (removing) heading.textContent = '空けるパネルを選択'
+  else if (removing) heading.textContent = state.board.every(c => !c || c===color) ?
+    '全て同じ色です。自分のパネルを1枚空けてください' : '空けるパネルを選択'
   else if (color) heading.textContent = player(color) + ' が取れるパネル'
-  else heading.textContent = '正解者の色を選択'
+  else heading.textContent = '現在の盤面'
+  get('#previous').hidden = removing || finished
+  get('#previous').textContent = previewing ? '出題画面に戻る' : '選び直す'
   get('#undo').disabled = !history.length
 
   board.style.setProperty('--size',size)
@@ -265,7 +393,7 @@ function render() {
   for (const c of colors) {
     const button = document.createElement('button')
     button.className = styles[c]
-    button.disabled = phase !== 'take'
+    button.disabled = phase !== 'take' || previewing
     button.setAttribute('aria-pressed',color === c)
     const label = document.createElement('b')
     label.textContent = player(c)
