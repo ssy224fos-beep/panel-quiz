@@ -4,6 +4,7 @@ const read = file => readFileSync(new URL(file,import.meta.url),'utf8').replaceA
 const html = read('template.html')
   .replace('/* STYLE */', () => read('style.css'))
   .replace('// GAME', () => read('game.mjs').replace(/^export /gm,''))
-  .replace('// APP', () => read('app.mjs').replace(/^import .* from '.\/game.mjs'$/m,''))
+  .replace('// QUESTIONS', () => read('questions.mjs').replace(/^export /gm,''))
+  .replace('// APP', () => read('app.mjs').replace(/^import .* from '.\/(game|questions)\.mjs'$/gm,''))
 const standalone = html.replace('/* SAMPLE */', () => read('sample.base64').trim())
 writeFileSync(new URL('index.html',import.meta.url),standalone)
