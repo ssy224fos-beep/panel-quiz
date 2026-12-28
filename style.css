@@ -35,9 +35,16 @@ button:focus-visible {outline:3px dashed white;outline-offset:2px}
 }
 #picture-settings button {padding:.55rem .8rem;min-height:44px}
 #picture-status {color:#c7d8f4;font-size:max(13px,.78rem)}
-#final {
+#final,#answer {
   background:var(--gold);color:var(--ink);margin-top:.8rem;
   width:100%;min-height:44px;padding:.5rem;font-size:1.25rem;
+}
+#answer:not([hidden]) + #final {
+  background:#26395e;color:white;font-size:.95rem;
+}
+#board .answer-image {
+  grid-area:1 / 1 / -1 / -1;
+  width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;
 }
 #board .flip {
   position:relative;transform-style:preserve-3d;
