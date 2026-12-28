@@ -9,10 +9,12 @@ const teams = get('#teams')
 const history = []
 let state
 let previewing = false
+let reviewing = false
 let playerRole = null
 let showSolution = false
 const editor = get('#editor')
 const chanceBanner = get('#chance')
+const nextQuestion = get('#next-question')
 const inputs = []
 const drafts = []
 const finalButton = get('#final')
@@ -217,10 +219,16 @@ function choose(index) {
   history.push(state)
   state = next
   resetStep()
+  reviewing = state.phase === 'take'
   render()
-  if (state.phase === 'end') {
-    celebrate()
-  } else if (state.current === 'attack' && state.phase === 'take') {
+  if (state.phase === 'end') celebrate()
+}
+
+nextQuestion.onclick = () => {
+  if (!reviewing) return
+  reviewing = false
+  render()
+  if (state.current === 'attack') {
     chanceBanner.hidden = false
     chanceBanner.focus({preventScroll:true})
     timer = setTimeout(dismissChance,3200)
@@ -229,6 +237,7 @@ function choose(index) {
 
 function resetStep() {
   previewing = false
+  reviewing = false
   playerRole = null
   showSolution = false
 }
@@ -316,7 +325,8 @@ function renderQuiz() {
 }
 
 function render() {
-  const quiz = !previewing && !playerRole && !state.color && state.phase === 'take'
+  const readOnly = previewing || reviewing
+  const quiz = !readOnly && !playerRole && !state.color && state.phase === 'take'
   get('#quiz').hidden = !quiz
   get('main').hidden = quiz
   if (quiz) return renderQuiz()
@@ -325,7 +335,7 @@ function render() {
   const removing = phase === 'remove'
   const finished = phase === 'end'
   const chance = removing || (!used && remaining === size)
-  const options = moves(state)
+  const options = readOnly ? [] : moves(state)
   get('#phase').textContent = finished ? '最終結果' : chance ? 'アタックチャンス' : 'パネル選択'
   get('#left').textContent = '残り ' + remaining + ' 枚'
   const heading = get('main h2')
@@ -340,9 +350,14 @@ function render() {
   } else if (finished) heading.textContent = leaders.map(player).join('・') + ' 優勝！'
   else if (removing) heading.textContent = state.board.every(c => !c || c===color) ?
     '全て同じ色です。自分のパネルを1枚空けてください' : '空けるパネルを選択'
+  else if (reviewing) {
+    get('#phase').textContent = '盤面確認'
+    heading.textContent = history[history.length-1].phase === 'remove' ? '1枚空けた後の盤面' : '取得後の盤面'
+  }
   else if (color) heading.textContent = player(color) + ' が取れるパネル'
   else heading.textContent = previewing ? '現在の盤面' : playerRole + 'を選択'
-  get('#previous').hidden = removing || finished
+  nextQuestion.hidden = !reviewing
+  get('#previous').hidden = reviewing || removing || finished
   get('#previous').textContent = previewing ? '出題画面に戻る' : '問題に戻る'
   get('#undo').disabled = !history.length
 
@@ -368,7 +383,7 @@ function render() {
   for (const c of colors) {
     const button = document.createElement('button')
     button.className = styles[c]
-    button.disabled = phase !== 'take' || previewing
+    button.disabled = phase !== 'take' || readOnly
     button.setAttribute('aria-pressed',color === c)
     const label = document.createElement('b')
     label.textContent = player(c)
