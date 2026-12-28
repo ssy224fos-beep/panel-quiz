@@ -21,7 +21,7 @@ body {
   place-items:center;
   background:radial-gradient(ellipse at 30% 30%,#213967,#080e21 75%);
 }
-[hidden]{display:none}
+[hidden]{display:none!important}
 button {
   font:inherit;
   color:inherit;
@@ -209,7 +209,63 @@ button:enabled:active {transform:scale(.97)}
   #victory[open],.cup,#champions,#confetti i {animation:none}
   #chance,#chance::before,#chance b {animation:none}
 }
+#quiz {
+  width:50rem;max-width:96vw;height:36rem;
+  display:grid;grid-template-rows:auto 1fr auto;gap:.85rem;
+}
+#quiz header {gap:.9rem}
+#quiz h2 {font-size:1.78rem;margin:0;color:white;flex:1}
+#progress {font-size:1rem;background:#091934;border:1px solid #456398;padding:.55rem 1rem;border-radius:2rem}
+#quiz header button,#quiz footer button {padding:.55rem .85rem;font-size:.89rem;min-height:42px}
+#quiz footer {margin:0;justify-content:flex-end;gap:.6rem}
+#quiz footer button {flex:0 0 auto;background:transparent;box-shadow:none;color:#ccdbf8}
+#quiz footer button:disabled {opacity:.48}
+#quiz #back-step {margin-right:auto;background:#26395e;color:white}
+#menu {
+  display:grid;gap:.55rem;align-items:stretch;
+  grid-template-columns:6rem repeat(var(--size),minmax(0,1fr));
+  grid-template-rows:2.7rem repeat(var(--size),1fr);
+}
+#menu>* {display:grid;place-items:center}
+#menu small {color:#b7ccef}
+#menu b {font-size:1.28rem;border-bottom:.2rem solid #6ddbef}
+#menu b:nth-of-type(2) {border-color:#ff828a}
+#menu b:nth-of-type(3) {border-color:#71e0a3}
+#menu b:nth-of-type(4) {border-color:#ffce61}
+#menu b:nth-of-type(5) {border-color:#bf9afa}
+#menu span {color:var(--gold);font-size:1rem;letter-spacing:.03em}
+#menu button {
+  background:linear-gradient(160deg,#3465c1,#173984);
+  font:900 2.35rem Arial,sans-serif;
+  box-shadow:inset 0 0 0 1px #ffffff40,inset 0 -.18rem #0002,0 .17rem #070f22;
+}
+#menu button:disabled {background:#152441;color:#8295b7;font-size:1.45rem;box-shadow:inset 0 0 0 1px #ffffff1c}
+#menu button:enabled:hover {color:var(--ink);background:var(--gold)}
+#prompt,#judge {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1.5rem;border:1px solid #526da4;border-radius:1rem;
+  background:linear-gradient(145deg,#1f3666,#0b142b);
+  padding:2rem;text-align:center;
+}
+#category {color:var(--gold);font-size:1.34rem}
+#question {font-size:2.06rem;line-height:1.65;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+#solution {font-size:1.55rem;color:var(--gold)}
+.actions {display:flex;gap:.68rem;flex-wrap:wrap;justify-content:center}
+.actions button {min-height:48px;padding:.8rem 1.4rem}
+#correct {background:var(--gold);color:var(--ink)}
+#respondents {display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;width:100%}
+#respondents button {min-height:7rem;padding:.6rem;font-size:1.8rem;overflow-wrap:anywhere}
+#instruction {margin:0;font-size:1.32rem}
+#previous {margin-top:.7rem;width:100%;padding:.52rem;font-size:.93rem;background:var(--gold);color:var(--ink)}
 @media (orientation:portrait) {
+  #quiz {width:36rem;height:52rem}
+  #menu {grid-template-columns:4.9rem repeat(var(--size),minmax(0,1fr));gap:.36rem}
+  #menu b {font-size:1.02rem}
+  #menu span {font-size:.87rem}
+  #quiz footer button,#quiz header button {font-size:1.05rem;padding:.4rem}
+  #quiz h2 {font-size:1.38rem}
+  .actions {flex-direction:column;width:100%;font-size:1.45rem}
+  #previous {font-size:1.3rem}
   :root {--unit:min(1.02vw, .59vh)}
   :root {--unit:min(1.02vw, .59dvh)}
   main {flex-direction:column}
@@ -238,9 +294,37 @@ button:enabled:active {transform:scale(.97)}
   <small id="picture-status" role="status">サンプルを使用</small>
   <p>盤面のサイズを選んでください</p>
   <div class="sizes">
-    <button data-size="4">4×4<small>16枚</small></button>
-    <button data-size="5">5×5<small>25枚</small></button>
+    <button data-size="4">4×4<small>16枚・全17問</small></button>
+    <button data-size="5">5×5<small>25枚・全26問</small></button>
   </div>
+</section>
+<section id="quiz" hidden>
+  <header>
+    <span id="progress"></span>
+    <h2 id="step" aria-live="polite"></h2>
+    <button id="peek">盤面を見る</button>
+  </header>
+  <div id="menu" aria-label="問題パネル"></div>
+  <div id="prompt" hidden>
+    <b id="category"></b>
+    <p id="question"></p>
+    <div id="solution" aria-live="polite" hidden></div>
+    <div class="actions">
+      <button id="show-solution">答えを見る</button>
+      <button id="correct">正解者を選ぶ</button>
+      <button id="miss">誤答・じゃんけん</button>
+    </div>
+  </div>
+  <div id="judge" hidden>
+    <p id="instruction"></p>
+    <div id="respondents"></div>
+  </div>
+  <footer>
+    <button id="back-step">戻る</button>
+    <button id="quiz-undo">↶ 1手戻す</button>
+    <button id="quiz-edit">✎ 名前を変更</button>
+    <button id="quit">最初に戻る</button>
+  </footer>
 </section>
 <main hidden>
   <div id="board" aria-label="パネル"></div>
@@ -248,6 +332,7 @@ button:enabled:active {transform:scale(.97)}
     <header><b id="phase"></b><small id="left"></small></header>
     <h2 aria-live="polite"></h2>
     <div id="teams"></div>
+    <button id="previous">正解者を選び直す</button>
     <button id="answer" hidden>正解発表</button>
     <button id="final" hidden>最終問題</button>
     <button id="edit">✎ 名前を変更</button>
@@ -292,6 +377,27 @@ function count(state, color) {
   return state.board.filter(value => value === color).length
 }
 
+function startMatch(size) {
+  return {...start(size),asked:[],current:null}
+}
+
+function selectQuestion(state,id) {
+  if (state.phase !== 'take' || state.current !== null || !Number.isInteger(id) ||
+      id < 0 || id >= state.board.length || state.asked.includes(id)) return state
+  return {...state,current:id}
+}
+
+// 通常問題は取得時に確定。アタックチャンスの取得と除去は同じ1問。
+function applyPanel(state,index) {
+  if (state.current === null) return state
+  const next = play(state,index)
+  if (next === state) return state
+  if (next.phase === 'remove') return next
+  const asked = state.current === 'attack' ? state.asked : [...state.asked,state.current]
+  const attack = !next.used && count(next,0) === next.size
+  return {...next,asked,current:attack ? 'attack' : null}
+}
+
 function winners(state) {
   const best = Math.max(...colors.map(c => count(state,c)))
   return colors.filter(c => count(state,c) === best)
@@ -328,7 +434,9 @@ function moves(state) {
   const {board, color, size, phase} = state
   if (!color || phase === 'end') return []
   if (phase === 'remove') {
-    return board.flatMap((value,i) => value && value !== color ? [i] : [])
+    const rivals = board.flatMap((value,i) => value && value !== color ? [i] : [])
+    // 単色でも1枚空け、最後まで規定の問題数で進行する。
+    return rivals.length ? rivals : board.flatMap((value,i) => value ? [i] : [])
   }
   if (!board.some(Boolean)) return size === 4 ? [5,6,9,10] : [12]
   const captures = []
@@ -353,12 +461,53 @@ function play(state,index) {
   for (const i of scan(state,index).flips) board[i] = state.color
   const remaining = count({board},0)
   if (!state.used && remaining === state.size - 1) {
-    const removal = {...state,board,used:true,phase:'remove'}
-    if (moves(removal).length) return removal
-    return {...removal,color:0,phase:'take'}
+    return {...state,board,used:true,phase:'remove'}
   }
   return {...state,board,color:0,phase:remaining ? 'take' : 'end'}
 }
+
+// ジャンルごとに難易度1〜5の順で [問題文, 答え] を並べる。
+// 4×4では先頭4ジャンルの難易度1〜4を使う。
+const categories = [
+  { name:'地理', items:[
+    ['日本の首都はどこでしょう？','東京'],
+    ['日本で最も面積が大きい都道府県はどこでしょう？','北海道'],
+    ['日本で最も長い川は何でしょう？','信濃川'],
+    ['オーストラリアの首都はどこでしょう？','キャンベラ'],
+    ['世界で最も深い湖、バイカル湖がある国はどこでしょう？','ロシア']
+  ]},
+  { name:'ことば', items:[
+    ['「大きい」の反対の意味を持つ言葉は何でしょう？','小さい'],
+    ['ことわざ「猿も木から」の続きは何でしょう？','落ちる'],
+    ['「海」と書いて「うみ」。では「海月」と書く生き物は何でしょう？','クラゲ'],
+    ['四字熟語「いっせきにちょう」。最後の漢字は何でしょう？','鳥'],
+    ['「五月雨」と書く、梅雨のころに降り続く雨の読み方は何でしょう？','さみだれ']
+  ]},
+  { name:'理科', items:[
+    ['水を冷やして固めると何になるでしょう？','氷'],
+    ['植物が光合成で空気中から取り込む気体は何でしょう？','二酸化炭素'],
+    ['太陽系で最も大きな惑星は何でしょう？','木星'],
+    ['元素記号が「Ag」の金属は何でしょう？','銀'],
+    ['光が真空中を1秒間に進む距離は、およそ何万キロメートルでしょう？','約30万キロメートル']
+  ]},
+  { name:'算数', items:[
+    ['りんごが3個あります。あと5個買うと全部で何個でしょう？','8個'],
+    ['1時間の4分の3は何分でしょう？','45分'],
+    ['1辺が7cmの正方形の面積は何平方センチメートルでしょう？','49平方センチメートル'],
+    ['定価1,500円の商品を2割引きで買うと、いくらでしょう？','1,200円'],
+    ['1から100までの整数をすべて足すといくつでしょう？','5,050']
+  ]},
+  { name:'スポーツ', items:[
+    ['サッカーで、手を使ってゴールを守る選手のポジションは何でしょう？','ゴールキーパー'],
+    ['野球で、満塁ホームランを打つと何点入るでしょう？','4点'],
+    ['バスケットボールで、フリースローが1本入ると何点でしょう？','1点'],
+    ['陸上競技の十種競技で、最後に行う種目は何でしょう？','1500メートル走'],
+    ['陸上の4×100メートルリレーで、チームがバトンを渡す回数は何回でしょう？','3回']
+  ]}
+]
+
+const attackQuestion = ['時計が3時ちょうどを指しています。長針と短針が作る小さいほうの角度は何度でしょう？','90度']
+
 
 
 
@@ -369,6 +518,10 @@ const board = get('#board')
 const teams = get('#teams')
 const history = []
 let state
+let previewing = false
+let picking = false
+let byJanken = false
+let showSolution = false
 const editor = get('#editor')
 const chanceBanner = get('#chance')
 const inputs = []
@@ -437,7 +590,7 @@ answerButton.onclick = () => {
     image.className = 'answer-image'
     board.replaceChildren(image)
     get('#phase').textContent = '正解発表'
-    get('h2').textContent = '正解はこちら！'
+    get('main h2').textContent = '正解はこちら！'
   })
 }
 
@@ -493,7 +646,7 @@ function player(c) {
   return inputs[c].value.trim() || names[c]
 }
 
-get('#edit').onclick = () => {
+get('#quiz-edit').onclick = get('#edit').onclick = () => {
   for (const c of colors) drafts[c].value = inputs[c].value
   editor.showModal()
 }
@@ -543,45 +696,165 @@ function celebrate() {
 
 for (const button of document.querySelectorAll('[data-size]')) {
   button.onclick = () => {
-    state = start(Number(button.dataset.size))
+    state = startMatch(Number(button.dataset.size))
+    resetStep()
     revealing = false
     get('#setup').hidden = true
-    get('main').hidden = false
     render()
   }
 }
 
-get('#undo').onclick = () => {
+get('#quiz-undo').onclick = get('#undo').onclick = () => {
   if (history.length) {
     state = history.pop()
+    resetStep()
     revealing = false
     render()
   }
 }
 
-get('#reset').onclick = () => {
+get('#quit').onclick = get('#reset').onclick = () => {
   if (history.length && !confirm('現在のゲームを終了し、サイズ選択に戻りますか？')) return
   history.length = 0
+  dismissChance()
+  get('#quiz').hidden = true
   get('main').hidden = true
   get('#setup').hidden = false
 }
 
 function choose(index) {
-  const next = play(state,index)
+  const next = applyPanel(state,index)
   if (next === state) return
   history.push(state)
   state = next
+  resetStep()
   render()
   if (state.phase === 'end') {
     celebrate()
-  } else if (!state.used && count(state,0) === state.size) {
+  } else if (state.current === 'attack' && state.phase === 'take') {
     chanceBanner.hidden = false
     chanceBanner.focus({preventScroll:true})
     timer = setTimeout(dismissChance,3200)
   }
 }
 
+function resetStep() {
+  previewing = false
+  picking = false
+  byJanken = false
+  showSolution = false
+}
+
+function selectPlayer(janken) {
+  picking = true
+  byJanken = janken
+  render()
+}
+get('#correct').onclick = () => selectPlayer(false)
+get('#miss').onclick = () => selectPlayer(true)
+get('#show-solution').onclick = () => {
+  showSolution = !showSolution
+  render()
+}
+get('#peek').onclick = () => {
+  previewing = true
+  render()
+}
+get('#previous').onclick = () => {
+  if (previewing) previewing = false
+  else {
+    state = {...state,color:0}
+    picking = true
+  }
+  render()
+}
+get('#back-step').onclick = () => {
+  if (picking) picking = false
+  else if (state.current !== 'attack') {
+    state = {...state,current:null}
+    resetStep()
+  }
+  render()
+}
+
+function renderMenu(size,asked) {
+  const menu = get('#menu')
+  menu.replaceChildren()
+  menu.style.setProperty('--size',size)
+  const genres = categories.slice(0,size)
+  const axis = document.createElement('small')
+  axis.textContent = '難易度'
+  menu.append(axis)
+  for (const genre of genres) {
+    const title = document.createElement('b')
+    title.textContent = genre.name
+    menu.append(title)
+  }
+  for (let level=0;level<size;level++) {
+    const rank = document.createElement('span')
+    rank.textContent = '★'.repeat(level+1)
+    menu.append(rank)
+    genres.forEach((genre,column) => {
+      const id = level*size+column
+      const tile = document.createElement('button')
+      tile.disabled = asked.includes(id)
+      tile.textContent = tile.disabled ? '✓' : id+1
+      tile.setAttribute('aria-label',(id+1)+'番 '+genre.name+' 難易度'+(level+1)+(tile.disabled?' 出題済み':''))
+      tile.onclick = () => {
+        state = selectQuestion(state,id)
+        render()
+      }
+      menu.append(tile)
+    })
+  }
+}
+
+function renderQuiz() {
+  const {size,asked,current,used} = state
+  const selecting = current === null
+  const attack = current === 'attack'
+  const number = asked.length + Number(used) + 1
+  get('#progress').textContent = '第'+number+'問 / 全'+(size*size+1)+'問'
+  get('#step').textContent = selecting ? '問題を選択' : picking ?
+    (byJanken ? 'じゃんけんの勝者を選択' : '正解者を選択') : attack ? 'アタックチャンス' : '問題'
+  get('#menu').hidden = !selecting
+  get('#prompt').hidden = selecting || picking
+  get('#judge').hidden = !picking
+  get('#back-step').hidden = selecting || (attack && !picking)
+  get('#back-step').textContent = picking ? '問題に戻る' : '選び直す'
+  get('#quiz-undo').disabled = !history.length
+  if (selecting) return renderMenu(size,asked)
+  if (picking) {
+    get('#instruction').textContent = byJanken ? 'じゃんけんで勝った人がパネルを取ります' : 'パネルを取る人を選んでください'
+    const list = get('#respondents')
+    list.replaceChildren()
+    for (const c of colors) {
+      const button = document.createElement('button')
+      button.className = styles[c]
+      button.textContent = player(c)
+      button.onclick = () => {
+        state = {...state,color:c}
+        render()
+      }
+      list.append(button)
+    }
+    return
+  }
+  const level = Math.floor(current / size)
+  const genre = categories[current % size]
+  const [question,answer] = attack ? attackQuestion : genre.items[level]
+  get('#category').textContent = attack ? '特別問題' : genre.name+'　'+'★'.repeat(level+1)
+  get('#question').textContent = question
+  get('#solution').hidden = !showSolution
+  get('#solution').textContent = showSolution ? '答え　'+answer : ''
+  get('#show-solution').textContent = showSolution ? '答えを隠す' : '答えを見る'
+}
+
 function render() {
+  const quiz = !previewing && !state.color && state.phase === 'take'
+  get('#quiz').hidden = !quiz
+  get('main').hidden = quiz
+  if (quiz) return renderQuiz()
   const { size, color, phase, used } = state
   const remaining = count(state,0)
   const removing = phase === 'remove'
@@ -590,7 +863,7 @@ function render() {
   const options = moves(state)
   get('#phase').textContent = finished ? '最終結果' : chance ? 'アタックチャンス' : 'パネル選択'
   get('#left').textContent = '残り ' + remaining + ' 枚'
-  const heading = get('h2')
+  const heading = get('main h2')
   const leaders = finished ? winners(state) : []
   finalButton.hidden = !finished
   answerButton.hidden = true
@@ -600,9 +873,12 @@ function render() {
     get('#phase').textContent = '最終問題'
     heading.textContent = '何の画像でしょう？'
   } else if (finished) heading.textContent = leaders.map(player).join('・') + ' 優勝！'
-  else if (removing) heading.textContent = '空けるパネルを選択'
+  else if (removing) heading.textContent = state.board.every(c => !c || c===color) ?
+    '全て同じ色です。自分のパネルを1枚空けてください' : '空けるパネルを選択'
   else if (color) heading.textContent = player(color) + ' が取れるパネル'
-  else heading.textContent = '正解者の色を選択'
+  else heading.textContent = '現在の盤面'
+  get('#previous').hidden = removing || finished
+  get('#previous').textContent = previewing ? '出題画面に戻る' : '選び直す'
   get('#undo').disabled = !history.length
 
   board.style.setProperty('--size',size)
@@ -627,7 +903,7 @@ function render() {
   for (const c of colors) {
     const button = document.createElement('button')
     button.className = styles[c]
-    button.disabled = phase !== 'take'
+    button.disabled = phase !== 'take' || previewing
     button.setAttribute('aria-pressed',color === c)
     const label = document.createElement('b')
     label.textContent = player(c)
