@@ -22,9 +22,37 @@
   <small id="picture-status" role="status">サンプルを使用</small>
   <p>盤面のサイズを選んでください</p>
   <div class="sizes">
-    <button data-size="4">4×4<small>16枚</small></button>
-    <button data-size="5">5×5<small>25枚</small></button>
+    <button data-size="4">4×4<small>16枚・全17問</small></button>
+    <button data-size="5">5×5<small>25枚・全26問</small></button>
   </div>
+</section>
+<section id="quiz" hidden>
+  <header>
+    <span id="progress"></span>
+    <h2 id="step" aria-live="polite"></h2>
+    <button id="peek">盤面を見る</button>
+  </header>
+  <div id="menu" aria-label="問題パネル"></div>
+  <div id="prompt" hidden>
+    <b id="category"></b>
+    <p id="question"></p>
+    <div id="solution" aria-live="polite" hidden></div>
+    <div class="actions">
+      <button id="show-solution">答えを見る</button>
+      <button id="correct">正解者を選ぶ</button>
+      <button id="miss">誤答・じゃんけん</button>
+    </div>
+  </div>
+  <div id="judge" hidden>
+    <p id="instruction"></p>
+    <div id="respondents"></div>
+  </div>
+  <footer>
+    <button id="back-step">戻る</button>
+    <button id="quiz-undo">↶ 1手戻す</button>
+    <button id="quiz-edit">✎ 名前を変更</button>
+    <button id="quit">最初に戻る</button>
+  </footer>
 </section>
 <main hidden>
   <div id="board" aria-label="パネル"></div>
@@ -32,6 +60,7 @@
     <header><b id="phase"></b><small id="left"></small></header>
     <h2 aria-live="polite"></h2>
     <div id="teams"></div>
+    <button id="previous">正解者を選び直す</button>
     <button id="answer" hidden>正解発表</button>
     <button id="final" hidden>最終問題</button>
     <button id="edit">✎ 名前を変更</button>
@@ -67,6 +96,7 @@
 <script>
 'use strict'
 // GAME
+// QUESTIONS
 // APP
 </script>
 </body>
