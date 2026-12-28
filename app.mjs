@@ -9,8 +9,7 @@ const teams = get('#teams')
 const history = []
 let state
 let previewing = false
-let picking = false
-let byJanken = false
+let playerRole = null
 let showSolution = false
 const editor = get('#editor')
 const chanceBanner = get('#chance')
@@ -230,18 +229,16 @@ function choose(index) {
 
 function resetStep() {
   previewing = false
-  picking = false
-  byJanken = false
+  playerRole = null
   showSolution = false
 }
 
-function selectPlayer(janken) {
-  picking = true
-  byJanken = janken
+function openBoard(role) {
+  playerRole = role
   render()
 }
-get('#correct').onclick = () => selectPlayer(false)
-get('#miss').onclick = () => selectPlayer(true)
+get('#correct').onclick = () => openBoard('正解者')
+get('#miss').onclick = () => openBoard('じゃんけんの勝者')
 get('#show-solution').onclick = () => {
   showSolution = !showSolution
   render()
@@ -251,16 +248,13 @@ get('#peek').onclick = () => {
   render()
 }
 get('#previous').onclick = () => {
-  if (previewing) previewing = false
-  else {
-    state = {...state,color:0}
-    picking = true
-  }
+  previewing = false
+  playerRole = null
+  state = {...state,color:0}
   render()
 }
 get('#back-step').onclick = () => {
-  if (picking) picking = false
-  else if (state.current !== 'attack') {
+  if (state.current !== 'attack') {
     state = {...state,current:null}
     resetStep()
   }
@@ -305,31 +299,12 @@ function renderQuiz() {
   const attack = current === 'attack'
   const number = asked.length + Number(used) + 1
   get('#progress').textContent = '第'+number+'問 / 全'+(size*size+1)+'問'
-  get('#step').textContent = selecting ? '問題を選択' : picking ?
-    (byJanken ? 'じゃんけんの勝者を選択' : '正解者を選択') : attack ? 'アタックチャンス' : '問題'
+  get('#step').textContent = selecting ? '問題を選択' : attack ? 'アタックチャンス' : '問題'
   get('#menu').hidden = !selecting
-  get('#prompt').hidden = selecting || picking
-  get('#judge').hidden = !picking
-  get('#back-step').hidden = selecting || (attack && !picking)
-  get('#back-step').textContent = picking ? '問題に戻る' : '選び直す'
+  get('#prompt').hidden = selecting
+  get('#back-step').hidden = selecting || attack
   get('#quiz-undo').disabled = !history.length
   if (selecting) return renderMenu(size,asked)
-  if (picking) {
-    get('#instruction').textContent = byJanken ? 'じゃんけんで勝った人がパネルを取ります' : 'パネルを取る人を選んでください'
-    const list = get('#respondents')
-    list.replaceChildren()
-    for (const c of colors) {
-      const button = document.createElement('button')
-      button.className = styles[c]
-      button.textContent = player(c)
-      button.onclick = () => {
-        state = {...state,color:c}
-        render()
-      }
-      list.append(button)
-    }
-    return
-  }
   const level = Math.floor(current / size)
   const genre = categories[current % size]
   const [question,answer] = attack ? attackQuestion : genre.items[level]
@@ -341,7 +316,7 @@ function renderQuiz() {
 }
 
 function render() {
-  const quiz = !previewing && !state.color && state.phase === 'take'
+  const quiz = !previewing && !playerRole && !state.color && state.phase === 'take'
   get('#quiz').hidden = !quiz
   get('main').hidden = quiz
   if (quiz) return renderQuiz()
@@ -366,9 +341,9 @@ function render() {
   else if (removing) heading.textContent = state.board.every(c => !c || c===color) ?
     '全て同じ色です。自分のパネルを1枚空けてください' : '空けるパネルを選択'
   else if (color) heading.textContent = player(color) + ' が取れるパネル'
-  else heading.textContent = '現在の盤面'
+  else heading.textContent = previewing ? '現在の盤面' : playerRole + 'を選択'
   get('#previous').hidden = removing || finished
-  get('#previous').textContent = previewing ? '出題画面に戻る' : '選び直す'
+  get('#previous').textContent = previewing ? '出題画面に戻る' : '問題に戻る'
   get('#undo').disabled = !history.length
 
   board.style.setProperty('--size',size)
