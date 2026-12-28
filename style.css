@@ -235,7 +235,7 @@ button:enabled:active {transform:scale(.97)}
 }
 #menu button:disabled {background:#152441;color:#8295b7;font-size:1.45rem;box-shadow:inset 0 0 0 1px #ffffff1c}
 #menu button:enabled:hover {color:var(--ink);background:var(--gold)}
-#prompt,#judge {
+#prompt {
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:1.5rem;border:1px solid #526da4;border-radius:1rem;
   background:linear-gradient(145deg,#1f3666,#0b142b);
@@ -247,9 +247,6 @@ button:enabled:active {transform:scale(.97)}
 .actions {display:flex;gap:.68rem;flex-wrap:wrap;justify-content:center}
 .actions button {min-height:48px;padding:.8rem 1.4rem}
 #correct {background:var(--gold);color:var(--ink)}
-#respondents {display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;width:100%}
-#respondents button {min-height:7rem;padding:.6rem;font-size:1.8rem;overflow-wrap:anywhere}
-#instruction {margin:0;font-size:1.32rem}
 #previous {margin-top:.7rem;width:100%;padding:.52rem;font-size:.93rem;background:var(--gold);color:var(--ink)}
 @media (orientation:portrait) {
   #quiz {width:36rem;height:52rem}
