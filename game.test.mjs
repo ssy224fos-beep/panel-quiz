@@ -1,6 +1,21 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {start, moves, play, winners} from './game.mjs'
+import {categories, attackQuestion} from './questions.mjs'
+
+test('通常問題25問とアタックチャンスの専用問題に重複や空欄がない',()=>{
+  assert.equal(categories.length,5)
+  const prompts = new Set()
+  for (const category of categories) {
+    assert.ok(category.name.trim())
+    assert.equal(category.items.length,5)
+  }
+  for (const [prompt,answer] of [...categories.flatMap(c => c.items),attackQuestion]) {
+    assert.ok(prompt.trim() && answer.trim())
+    prompts.add(prompt)
+  }
+  assert.equal(prompts.size,26)
+})
+import {start, moves, play, winners, startMatch, selectQuestion, applyPanel} from './game.mjs'
 
 test('最終手で反転した後に優勝を判定する',()=>{
   const before = {...start(4,1),used:true,board:[
@@ -76,13 +91,41 @@ for (const size of [4,5]) {
     assert.equal(s.phase,'end')
     assert.deepEqual(moves(s),[])
   })
-  test(size+'枚幅で単独占有',()=>{
-    let s=start(size,1)
-    for(let i=0;i<size*size;i++){
-      s=play({...s,color:1},moves({...s,color:1})[0])
-      assert.notEqual(s.phase,'remove')
-    }
-    assert.deepEqual(winners(s),[1])
-  })
+  for (const single of [true,false]) {
+    test(size+'×'+size+'で専用問題を1回だけ挟む・'+(single?'単色':'複数色'),()=>{
+      let s = startMatch(size)
+      const total = size*size
+      for (let n=0;n<=total;n++) {
+        const attack = n === total-size
+        if (attack) {
+          assert.equal(s.current,'attack')
+          assert.equal(selectQuestion(s,0),s)
+        } else {
+          assert.equal(s.current,null)
+          const id = total-1-s.asked.length
+          s = selectQuestion(s,id)
+          assert.equal(s.current,id)
+        }
+        s = {...s,color:single ? 1 : n%4+1}
+        const previous = s
+        s = applyPanel(s,moves(s)[0])
+        assert.equal(s.asked.length,n+1-Number(n>=total-size))
+        assert.equal(previous.asked.length,n-Number(n>total-size))
+        if (attack) {
+          assert.equal(s.phase,'remove')
+          const choices = moves(s)
+          assert.ok(choices.length)
+          assert.ok(choices.every(i=>single ? s.board[i]===s.color : s.board[i]!==s.color))
+          const prior = s
+          s = applyPanel(s,choices[0])
+          assert.equal(s.asked.length,prior.asked.length)
+          assert.equal(s.current,null)
+        }
+        assert.equal(selectQuestion(s,total-1),s)
+      }
+      assert.equal(s.phase,'end')
+      assert.equal(new Set(s.asked).size,total)
+    })
+  }
 }
 test('同点',()=>assert.deepEqual(winners({board:[1,2,3,4]}),[1,2,3,4]))
