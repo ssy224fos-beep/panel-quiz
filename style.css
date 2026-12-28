@@ -247,7 +247,8 @@ button:enabled:active {transform:scale(.97)}
 .actions {display:flex;gap:.68rem;flex-wrap:wrap;justify-content:center}
 .actions button {min-height:48px;padding:.8rem 1.4rem}
 #correct {background:var(--gold);color:var(--ink)}
-#previous {margin-top:.7rem;width:100%;padding:.52rem;font-size:.93rem;background:var(--gold);color:var(--ink)}
+#previous,#next-question {margin-top:.7rem;width:100%;padding:.52rem;font-size:.93rem;background:var(--gold);color:var(--ink)}
+#next-question {min-height:44px;font-size:1.1rem}
 @media (orientation:portrait) {
   #quiz {width:36rem;height:52rem}
   #menu {grid-template-columns:4.9rem repeat(var(--size),minmax(0,1fr));gap:.36rem}
@@ -256,7 +257,7 @@ button:enabled:active {transform:scale(.97)}
   #quiz footer button,#quiz header button {font-size:1.05rem;padding:.4rem}
   #quiz h2 {font-size:1.38rem}
   .actions {flex-direction:column;width:100%;font-size:1.45rem}
-  #previous {font-size:1.3rem}
+  #previous,#next-question {font-size:1.3rem}
   :root {--unit:min(1.02vw, .59vh)}
   :root {--unit:min(1.02vw, .59dvh)}
   main {flex-direction:column}
