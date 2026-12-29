@@ -1,5 +1,5 @@
 import { startMatch, moves, applyPanel, count, winners, colors, selectQuestion } from './game.mjs'
-import { categories, attackQuestion } from './questions.mjs'
+import { questionSets } from './questions.mjs'
 
 const names = ['空き','赤','緑','白','青']
 const styles = ['empty','red','green','white','blue']
@@ -187,7 +187,8 @@ function celebrate() {
 
 for (const button of document.querySelectorAll('[data-size]')) {
   button.onclick = () => {
-    state = startMatch(Number(button.dataset.size))
+    const setId = get('input[name="question-set"]:checked').value
+    state = {...startMatch(Number(button.dataset.size)),setId}
     resetStep()
     revealing = false
     get('#setup').hidden = true
@@ -274,9 +275,9 @@ function renderMenu(size,asked) {
   const menu = get('#menu')
   menu.replaceChildren()
   menu.style.setProperty('--size',size)
-  const genres = categories.slice(0,size)
+  const genres = questionSets[state.setId].categories.slice(0,size)
   const axis = document.createElement('small')
-  axis.textContent = '難易度'
+  axis.textContent = 'レベル'
   menu.append(axis)
   for (const genre of genres) {
     const title = document.createElement('b')
@@ -292,7 +293,7 @@ function renderMenu(size,asked) {
       const tile = document.createElement('button')
       tile.disabled = asked.includes(id)
       tile.textContent = tile.disabled ? '✓' : id+1
-      tile.setAttribute('aria-label',(id+1)+'番 '+genre.name+' 難易度'+(level+1)+(tile.disabled?' 出題済み':''))
+      tile.setAttribute('aria-label',(id+1)+'番 '+genre.name+' レベル'+(level+1)+(tile.disabled?' 出題済み':''))
       tile.onclick = () => {
         state = selectQuestion(state,id)
         render()
@@ -307,7 +308,7 @@ function renderQuiz() {
   const selecting = current === null
   const attack = current === 'attack'
   const number = asked.length + Number(used) + 1
-  get('#progress').textContent = '第'+number+'問 / 全'+(size*size+1)+'問'
+  get('#progress').textContent = 'セット'+state.setId+'　第'+number+'問 / 全'+(size*size+1)+'問'
   get('#step').textContent = selecting ? '問題を選択' : attack ? 'アタックチャンス' : '問題'
   get('#menu').hidden = !selecting
   get('#prompt').hidden = selecting
@@ -315,6 +316,7 @@ function renderQuiz() {
   get('#quiz-undo').disabled = !history.length
   if (selecting) return renderMenu(size,asked)
   const level = Math.floor(current / size)
+  const {categories,attackQuestion} = questionSets[state.setId]
   const genre = categories[current % size]
   const [question,answer] = attack ? attackQuestion : genre.items[level]
   get('#category').textContent = attack ? '特別問題' : genre.name+'　'+'★'.repeat(level+1)
