@@ -214,9 +214,38 @@ get('#quit').onclick = get('#reset').onclick = () => {
   get('#setup').hidden = false
 }
 
-function choose(index) {
+async function animateRemoval(tile) {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!reduced) {
+    await tile.animate([{opacity:1},{opacity:.15},{opacity:1}],{
+      duration:450,iterations:5,easing:'ease-in-out'
+    }).finished
+  }
+  await tile.animate([{opacity:1},{opacity:0}],{
+    duration:reduced ? 180 : 650,easing:'ease-out',fill:'forwards'
+  }).finished
+}
+
+async function choose(index) {
+  const main = get('main')
+  if (main.inert) return
   const next = applyPanel(state,index)
   if (next === state) return
+  if (state.phase === 'remove') {
+    main.inert = true
+    const tile = board.children[index]
+    for (const panel of board.children) {
+      panel.disabled = true
+      panel.classList.remove('target')
+    }
+    try {
+      await animateRemoval(tile)
+    } catch {
+      // 演出が中断されても、選んだ1枚の除去は確定する。
+    } finally {
+      main.inert = false
+    }
+  }
   history.push(state)
   state = next
   resetStep()
