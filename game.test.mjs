@@ -1,19 +1,22 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {categories, attackQuestion} from './questions.mjs'
+import {questionSets} from './questions.mjs'
 
-test('通常問題25問とアタックチャンスの専用問題に重複や空欄がない',()=>{
-  assert.equal(categories.length,5)
+test('セットA・Bの通常問題と専用問題の計52問に重複や空欄がない',()=>{
+  assert.deepEqual(Object.keys(questionSets),['A','B'])
   const prompts = new Set()
-  for (const category of categories) {
-    assert.ok(category.name.trim())
-    assert.equal(category.items.length,5)
+  for (const {categories,attackQuestion} of Object.values(questionSets)) {
+    assert.equal(categories.length,5)
+    for (const category of categories) {
+      assert.ok(category.name.trim())
+      assert.equal(category.items.length,5)
+    }
+    for (const [prompt,answer] of [...categories.flatMap(c => c.items),attackQuestion]) {
+      assert.ok(prompt.trim() && answer.trim())
+      prompts.add(prompt)
+    }
   }
-  for (const [prompt,answer] of [...categories.flatMap(c => c.items),attackQuestion]) {
-    assert.ok(prompt.trim() && answer.trim())
-    prompts.add(prompt)
-  }
-  assert.equal(prompts.size,26)
+  assert.equal(prompts.size,52)
 })
 import {start, moves, play, winners, startMatch, selectQuestion, applyPanel} from './game.mjs'
 
