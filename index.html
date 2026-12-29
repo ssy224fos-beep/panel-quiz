@@ -35,6 +35,19 @@ button {
 button:disabled {cursor:default;opacity:1}
 button:focus-visible {outline:3px dashed white;outline-offset:2px}
 #setup {text-align:center}
+#question-sets {margin:1rem auto}
+#question-sets div {display:flex;gap:.6rem}
+#question-sets label {
+  flex:1;justify-content:center;gap:.5rem;min-height:44px;
+  padding:.5rem;cursor:pointer;border:2px solid transparent;
+}
+#question-sets input {
+  width:1.05rem;height:1.05rem;margin:0;padding:0;
+  accent-color:var(--gold);cursor:pointer;
+}
+#question-sets label:has(:checked) {
+  color:var(--gold);border-color:var(--gold);background:#3a3b46;
+}
 #picture-settings {
   display:flex;align-items:center;justify-content:center;gap:.65rem;
   margin:.8rem 0 .3rem;font-size:max(14px,.9rem);
@@ -279,6 +292,13 @@ button:enabled:active {transform:scale(.97)}
 <body>
 <section id="setup">
   <h1>パネルクイズ</h1>
+  <fieldset id="question-sets">
+    <legend>問題セット</legend>
+    <div>
+      <label><input type="radio" name="question-set" value="A" checked>セットA</label>
+      <label><input type="radio" name="question-set" value="B">セットB</label>
+    </div>
+  </fieldset>
   <fieldset>
     <legend>回答者の名前（任意）</legend>
     <div id="players"></div>
@@ -461,9 +481,9 @@ function play(state,index) {
   return {...state,board,color:0,phase:remaining ? 'take' : 'end'}
 }
 
-// ジャンルごとに難易度1〜5の順で [問題文, 答え] を並べる。
-// 4×4では先頭4ジャンルの難易度1〜4を使う。
-const categories = [
+// ジャンルごとにレベル1〜5の順で [問題文, 答え] を並べる。
+// 4×4では先頭4ジャンルのレベル1〜4を使う。
+const setA = [
   { name:'地理', items:[
     ['日本の首都はどこでしょう？','東京'],
     ['日本で最も面積が大きい都道府県はどこでしょう？','北海道'],
@@ -501,7 +521,54 @@ const categories = [
   ]}
 ]
 
-const attackQuestion = ['時計が3時ちょうどを指しています。長針と短針が作る小さいほうの角度は何度でしょう？','90度']
+const setB = [
+  { name:'地理', items:[
+    ['日本で最も高い山は何でしょう？','富士山'],
+    ['札幌市がある都道府県はどこでしょう？','北海道'],
+    ['日本で最も大きい湖は何でしょう？','琵琶湖'],
+    ['カナダの首都はどこでしょう？','オタワ'],
+    ['ヨーロッパとアフリカの間で、地中海と大西洋をつなぐ海峡は何でしょう？','ジブラルタル海峡']
+  ]},
+  { name:'ことば', items:[
+    ['「長い」の反対の意味を持つ言葉は何でしょう？','短い'],
+    ['ことわざ「犬も歩けば」の続きは何でしょう？','棒に当たる'],
+    ['「海豚」と書く、ジャンプが得意な海の動物は何でしょう？','イルカ'],
+    ['四字熟語「おんこちしん」を漢字で書くと、最初の一文字は何でしょう？','温'],
+    ['夜が明け始めるころを表す「東雲」は何と読むでしょう？','しののめ']
+  ]},
+  { name:'理科', items:[
+    ['磁石のN極と引き合うのは何極でしょう？','S極'],
+    ['チョウの幼虫が成虫になる直前の姿を何というでしょう？','さなぎ'],
+    ['太陽系で太陽に最も近い惑星は何でしょう？','水星'],
+    ['電流の大きさを表す、記号がAの単位は何でしょう？','アンペア'],
+    ['音が空気中を伝わるとき、音の高さを決める、1秒あたりの振動の回数を何というでしょう？','振動数（周波数）']
+  ]},
+  { name:'算数', items:[
+    ['12個のお菓子を3人で同じ数ずつ分けると、1人何個でしょう？','4個'],
+    ['2分30秒は全部で何秒でしょう？','150秒'],
+    ['底辺が8cm、高さが5cmの三角形の面積は何平方センチメートルでしょう？','20平方センチメートル'],
+    ['時速60kmで走る車が、同じ速さで25分間に進む距離は何kmでしょう？','25km'],
+    ['1から50までの整数のうち、3の倍数でも5の倍数でもある数は何個でしょう？','3個（15・30・45）']
+  ]},
+  { name:'スポーツ', items:[
+    ['野球で、ボールを打つときに使う棒状の道具は何でしょう？','バット'],
+    ['バレーボールの6人制で、両チーム合わせてコートに立つ選手は何人でしょう？','12人'],
+    ['卓球の通常のゲームで、相手が0点なら何点取ればそのゲームに勝つでしょう？','11点'],
+    ['フルマラソンで走る距離は何キロメートルでしょう？','42.195km'],
+    ['陸上のトラック競技で、男子110mハードルの選手が越えるハードルは全部で何台でしょう？','10台']
+  ]}
+]
+
+const questionSets = {
+  A: {
+    categories:setA,
+    attackQuestion:['時計が3時ちょうどを指しています。長針と短針が作る小さいほうの角度は何度でしょう？','90度']
+  },
+  B: {
+    categories:setB,
+    attackQuestion:['一列に並んだ人の中で、あなたは前から5番目、後ろからも5番目です。全部で何人でしょう？','9人']
+  }
+}
 
 
 
@@ -692,7 +759,8 @@ function celebrate() {
 
 for (const button of document.querySelectorAll('[data-size]')) {
   button.onclick = () => {
-    state = startMatch(Number(button.dataset.size))
+    const setId = get('input[name="question-set"]:checked').value
+    state = {...startMatch(Number(button.dataset.size)),setId}
     resetStep()
     revealing = false
     get('#setup').hidden = true
@@ -779,9 +847,9 @@ function renderMenu(size,asked) {
   const menu = get('#menu')
   menu.replaceChildren()
   menu.style.setProperty('--size',size)
-  const genres = categories.slice(0,size)
+  const genres = questionSets[state.setId].categories.slice(0,size)
   const axis = document.createElement('small')
-  axis.textContent = '難易度'
+  axis.textContent = 'レベル'
   menu.append(axis)
   for (const genre of genres) {
     const title = document.createElement('b')
@@ -797,7 +865,7 @@ function renderMenu(size,asked) {
       const tile = document.createElement('button')
       tile.disabled = asked.includes(id)
       tile.textContent = tile.disabled ? '✓' : id+1
-      tile.setAttribute('aria-label',(id+1)+'番 '+genre.name+' 難易度'+(level+1)+(tile.disabled?' 出題済み':''))
+      tile.setAttribute('aria-label',(id+1)+'番 '+genre.name+' レベル'+(level+1)+(tile.disabled?' 出題済み':''))
       tile.onclick = () => {
         state = selectQuestion(state,id)
         render()
@@ -812,7 +880,7 @@ function renderQuiz() {
   const selecting = current === null
   const attack = current === 'attack'
   const number = asked.length + Number(used) + 1
-  get('#progress').textContent = '第'+number+'問 / 全'+(size*size+1)+'問'
+  get('#progress').textContent = 'セット'+state.setId+'　第'+number+'問 / 全'+(size*size+1)+'問'
   get('#step').textContent = selecting ? '問題を選択' : attack ? 'アタックチャンス' : '問題'
   get('#menu').hidden = !selecting
   get('#prompt').hidden = selecting
@@ -820,6 +888,7 @@ function renderQuiz() {
   get('#quiz-undo').disabled = !history.length
   if (selecting) return renderMenu(size,asked)
   const level = Math.floor(current / size)
+  const {categories,attackQuestion} = questionSets[state.setId]
   const genre = categories[current % size]
   const [question,answer] = attack ? attackQuestion : genre.items[level]
   get('#category').textContent = attack ? '特別問題' : genre.name+'　'+'★'.repeat(level+1)
