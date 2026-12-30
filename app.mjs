@@ -319,6 +319,7 @@ nextQuestion.onclick = () => {
 
 function resetStep() {
   revealedCount = 0
+  paused = false
   previewing = false
   reviewing = false
   choosingPlayer = false
@@ -402,6 +403,29 @@ const segmenter = typeof Intl.Segmenter === 'function'
   ? new Intl.Segmenter('ja',{granularity:'grapheme'}) : null
 let revealedCount = 0
 let questionTimer
+let paused = false
+
+get('#stop').onclick = () => {
+  clearInterval(questionTimer)
+  paused = true
+  updateControls(false)
+}
+get('#resume').onclick = () => {
+  paused = false
+  render()
+}
+
+function updateControls(typing) {
+  get('#stop').hidden = !typing
+  get('#resume').hidden = !paused
+  get('#show-solution').hidden = typing || paused
+  get('.judgement').hidden = typing
+  for (const [id,mark,label] of [['#correct','○','正解'],['#incorrect','×','不正解']]) {
+    const button = get(id)
+    button.textContent = paused ? label : mark
+    button.setAttribute('aria-label',paused ? label : mark+' '+label)
+  }
+}
 
 function revealQuestion(question) {
   const line = get('#question')
@@ -412,11 +436,16 @@ function revealQuestion(question) {
     line.dataset.rest = letters.slice(revealedCount).join('')
   }
   drawText()
-  if (revealedCount >= letters.length || !chanceBanner.hidden) return
+  const typing = !paused && revealedCount < letters.length
+  updateControls(typing)
+  if (!typing || !chanceBanner.hidden) return
   questionTimer = setInterval(() => {
     revealedCount++
     drawText()
-    if (revealedCount >= letters.length) clearInterval(questionTimer)
+    if (revealedCount >= letters.length) {
+      clearInterval(questionTimer)
+      updateControls(false)
+    }
   },500)
 }
 
