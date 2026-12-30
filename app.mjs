@@ -31,17 +31,22 @@ document.addEventListener('webkitfullscreenchange',syncScreen)
 // Safariではタップ中に直接再生を開始し、専用問題でも同じ要素を再利用する。
 const cue = get('#question-sound')
 const retrySound = get('#sound-retry')
-async function playCue() {
+let activeSound
+async function playCue(sound = cue) {
   retrySound.hidden = true
+  if (activeSound) activeSound.pause()
+  activeSound = sound
+  retrySound.textContent = sound === cue ? '出題音を再生できません。タップで再試行' : '判定音を再生できません。タップで再試行'
   try {
-    if (cue.error) cue.load()
-    cue.currentTime = 0
-    await cue.play()
+    if (sound.error) sound.load()
+    sound.currentTime = 0
+    await sound.play()
   } catch (error) {
-    if (error.name !== 'AbortError') retrySound.hidden = false
+    if (activeSound === sound && error.name !== 'AbortError') retrySound.hidden = false
   }
 }
-get('#try-sound').onclick = retrySound.onclick = playCue
+get('#try-sound').onclick = () => playCue()
+retrySound.onclick = () => playCue(activeSound)
 const board = get('#board')
 const teams = get('#teams')
 const history = []
@@ -316,10 +321,23 @@ function resetStep() {
   showSolution = false
 }
 
-get('#correct').onclick = () => {
-  choosingPlayer = true
-  render()
+const result = get('#result')
+result.oncancel = event => event.preventDefault()
+function showResult(correct) {
+  if (result.open) return
+  playCue(get(correct ? '#correct-sound' : '#incorrect-sound'))
+  result.className = correct ? 'success' : 'failure'
+  get('#result-mark').textContent = correct ? '○' : '×'
+  get('#result-label').textContent = correct ? '正解' : '不正解'
+  result.showModal()
+  setTimeout(() => {
+    choosingPlayer = true
+    render()
+    result.close()
+  },1900)
 }
+get('#correct').onclick = () => showResult(true)
+get('#incorrect').onclick = () => showResult(false)
 get('#show-solution').onclick = () => {
   showSolution = !showSolution
   render()
