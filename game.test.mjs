@@ -2,8 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {questionSets} from './questions.mjs'
 
-test('セットA・Bの通常問題と専用問題の計52問に重複や空欄がない',()=>{
-  assert.deepEqual(Object.keys(questionSets),['A','B'])
+test('セットA・B・Cの通常問題と専用問題の計78問に重複や空欄がない',()=>{
+  assert.deepEqual(Object.keys(questionSets),['A','B','C'])
+  assert.deepEqual(questionSets.C.categories.map(c=>c.name),['国旗','ポケモン','ドラゴンボール','都道府県','ミックス'])
   const prompts = new Set()
   for (const {categories,attackQuestion} of Object.values(questionSets)) {
     assert.equal(categories.length,5)
@@ -16,7 +17,12 @@ test('セットA・Bの通常問題と専用問題の計52問に重複や空欄�
       prompts.add(prompt)
     }
   }
-  assert.equal(prompts.size,52)
+  assert.equal(prompts.size,78)
+})
+
+test('セットCの国旗は各レベルで別の旗を使う',()=>{
+  const flags = questionSets.C.categories[0].items.map(item => item[2])
+  assert.deepEqual(flags,['japan','france','germany','sweden','belgium'])
 })
 import {start, moves, play, winners, startMatch, selectQuestion, applyPanel} from './game.mjs'
 
