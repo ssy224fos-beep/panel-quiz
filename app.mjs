@@ -371,6 +371,7 @@ function renderMenu(size,asked) {
   for (const genre of genres) {
     const title = document.createElement('b')
     title.textContent = genre.name
+    if (genre.name.length > 5) title.classList.add('long-title')
     menu.append(title)
   }
   for (let level=0;level<size;level++) {
@@ -408,7 +409,11 @@ function renderQuiz() {
   const level = Math.floor(current / size)
   const {categories,attackQuestion} = questionSets[state.setId]
   const genre = categories[current % size]
-  const [question,answer] = attack ? attackQuestion : genre.items[level]
+  const [question,answer,flag] = attack ? attackQuestion : genre.items[level]
+  const flagView = get('#flag')
+  flagView.hidden = !flag
+  flagView.className = flag || ''
+  flagView.setAttribute('aria-label',flag ? '問題の国旗' : '')
   get('#category').textContent = attack ? '特別問題' : genre.name+'　'+'★'.repeat(level+1)
   get('#question').textContent = question
   get('#solution').hidden = !showSolution
