@@ -4,6 +4,55 @@ import { questionSets } from './questions.mjs'
 const names = ['空き','赤','緑','白','青']
 const styles = ['empty','red','green','white','blue']
 const get = selector => document.querySelector(selector)
+const screenButton = get('#screen')
+const root = document.documentElement
+function syncScreen() {
+  const active = !!(document.fullscreenElement || document.webkitFullscreenElement)
+  screenButton.textContent = active ? '全画面を解除' : '全画面表示'
+  screenButton.setAttribute('aria-pressed',active)
+}
+screenButton.onclick = async () => {
+  try {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      if (document.exitFullscreen) await document.exitFullscreen()
+      else await document.webkitExitFullscreen()
+    } else {
+      if (root.requestFullscreen) await root.requestFullscreen()
+      else await root.webkitRequestFullscreen()
+    }
+  } catch (error) {
+    console.warn('全画面表示を切り替えられませんでした',error.message)
+    alert('全画面表示が使えません。iPadではSafariの共有メニューから「ホーム画面に追加」して開いてください。')
+  }
+}
+document.addEventListener('fullscreenchange',syncScreen)
+document.addEventListener('webkitfullscreenchange',syncScreen)
+
+// iPadでは、直接タップされたタイミングで音声を有効にしておく。
+let audioContext
+let cueBuffer
+function prepareCue() {
+  const Context = window.AudioContext || window.webkitAudioContext
+  if (!Context) return
+  if (!audioContext) {
+    audioContext = new Context()
+    const data = atob(get('#question-sound').src.split(',')[1])
+    const bytes = Uint8Array.from(data,c => c.charCodeAt(0))
+    cueBuffer = audioContext.decodeAudioData(bytes.buffer).catch(() => null)
+  }
+  audioContext.resume().catch(() => {})
+}
+
+async function playCue() {
+  if (!audioContext) return
+  if (audioContext.state !== 'running') audioContext.resume().catch(() => {})
+  const buffer = await cueBuffer
+  if (!buffer) return
+  const source = audioContext.createBufferSource()
+  source.buffer = buffer
+  source.connect(audioContext.destination)
+  source.start()
+}
 const board = get('#board')
 const teams = get('#teams')
 const history = []
@@ -150,8 +199,10 @@ get('#save').onclick = () => {
 
 let timer
 function dismissChance() {
+  const wasVisible = !chanceBanner.hidden
   clearTimeout(timer)
   chanceBanner.hidden = true
+  if (wasVisible && state?.current === 'attack') playCue()
 }
 chanceBanner.onclick = dismissChance
 
@@ -193,6 +244,7 @@ for (const button of document.querySelectorAll('[data-size]')) {
     revealing = false
     get('#setup').hidden = true
     render()
+    prepareCue()
   }
 }
 
@@ -212,6 +264,7 @@ get('#quit').onclick = get('#reset').onclick = () => {
   get('#quiz').hidden = true
   get('main').hidden = true
   get('#setup').hidden = false
+  document.body.prepend(screenButton)
 }
 
 async function animateRemoval(tile) {
@@ -259,6 +312,7 @@ nextQuestion.onclick = () => {
   reviewing = false
   render()
   if (state.current === 'attack') {
+    prepareCue()
     chanceBanner.hidden = false
     chanceBanner.focus({preventScroll:true})
     timer = setTimeout(dismissChance,3200)
@@ -324,6 +378,7 @@ function renderMenu(size,asked) {
       tile.onclick = () => {
         state = selectQuestion(state,id)
         render()
+        playCue()
       }
       menu.append(tile)
     })
@@ -358,6 +413,8 @@ function render() {
   const quiz = !readOnly && !choosingPlayer && !state.color && state.phase === 'take'
   get('#quiz').hidden = !quiz
   get('main').hidden = quiz
+  const toolbar = get(quiz ? '#quiz header' : 'main header')
+  if (screenButton.parentElement !== toolbar) toolbar.append(screenButton)
   if (quiz) return renderQuiz()
   const { size, color, phase, used } = state
   const remaining = count(state,0)
