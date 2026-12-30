@@ -303,6 +303,14 @@ button:enabled:active {transform:scale(.97)}
 .judgement button {font:900 max(36px,2.6rem)/1 Arial,sans-serif;padding:.4rem;width:6.5rem;min-height:56px}
 #correct {background:#e22840}
 #incorrect {background:#205dde}
+#stop,#resume {
+  min-height:56px;min-width:8rem;font-size:1.35rem;
+  background:var(--gold);color:var(--ink);
+}
+#stop {min-width:13rem;font-size:1.6rem}
+#resume:not([hidden]) ~ .judgement button {
+  width:auto;min-width:8rem;padding:.6rem;font:inherit;font-size:1.35rem;
+}
 #result {
   width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;
   border:0;border-radius:0;margin:0;padding:0;color:white;
