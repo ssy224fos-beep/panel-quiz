@@ -2,11 +2,13 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>パネルクイズ</title>
 <style>/* STYLE */</style>
 </head>
 <body>
+<button id="screen" aria-pressed="false">全画面表示</button>
 <section id="setup">
   <h1>パネルクイズ</h1>
   <fieldset id="question-sets">
@@ -96,6 +98,7 @@
     <span class="hint">タップで最終盤面を見る</span>
   </button>
 </dialog>
+<audio id="question-sound" preload="auto" src="data:audio/wav;base64,/* CUE */"></audio>
 <script>
 'use strict'
 // GAME
