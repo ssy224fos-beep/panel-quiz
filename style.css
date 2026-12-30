@@ -277,7 +277,7 @@ button:enabled:active {transform:scale(.97)}
   padding:2rem;text-align:center;
 }
 #category {color:var(--gold);font-size:1.34rem}
-#question {font-size:2.06rem;line-height:1.65;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+#question {font-size:2.06rem;line-height:1.65;margin:0;text-wrap:balance;overflow-wrap:anywhere;white-space:pre-line}
 #solution {font-size:1.55rem;color:var(--gold)}
 .actions {display:flex;gap:.68rem;flex-wrap:wrap;justify-content:center}
 .actions button {min-height:48px;padding:.8rem 1.4rem}
