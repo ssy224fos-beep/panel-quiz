@@ -60,6 +60,8 @@ main header #screen {width:100%;order:-1}
 }
 #question-sets {margin:1rem auto}
 #question-sets div {display:flex;gap:.6rem}
+#question-sets label {white-space:nowrap}
+#question-sets label input {flex-shrink:0}
 #question-sets label {
   flex:1;justify-content:center;gap:.5rem;min-height:44px;
   padding:.5rem;cursor:pointer;border:2px solid transparent;
@@ -267,6 +269,7 @@ button:enabled:active {transform:scale(.97)}
 #menu b {font-size:1.28rem;border-bottom:.2rem solid #6ddbef}
 #menu b:nth-of-type(2) {border-color:#ff828a}
 #menu b:nth-of-type(3) {border-color:#71e0a3}
+#menu b.long-title {font-size:1rem}
 #menu b:nth-of-type(4) {border-color:#ffce61}
 #menu b:nth-of-type(5) {border-color:#bf9afa}
 #menu span {color:var(--gold);font-size:1rem;letter-spacing:.03em}
@@ -284,6 +287,19 @@ button:enabled:active {transform:scale(.97)}
   padding:2rem;text-align:center;
 }
 #category {color:var(--gold);font-size:1.34rem}
+#flag {
+  width:15rem;aspect-ratio:3/2;flex:none;
+  box-shadow:0 0 0 1px #ffffff50,0 .4rem 1rem #0005;
+}
+#flag.japan {background:radial-gradient(circle closest-side,#bc002d 60%,white 60%)}
+#flag.france {background:linear-gradient(90deg,#002395 33.333%,white 33.333% 66.667%,#ed2939 66.667%)}
+#flag.germany {aspect-ratio:5/3;background:linear-gradient(black 33.333%,#d00 33.333% 66.667%,#ffce00 66.667%)}
+#flag.sweden {
+  aspect-ratio:16/10;
+  background:linear-gradient(90deg,transparent 31.25%,#ffcd00 31.25% 43.75%,transparent 43.75%),
+    linear-gradient(#006aa7 40%,#ffcd00 40% 60%,#006aa7 60%);
+}
+#flag.belgium {aspect-ratio:15/13;background:linear-gradient(90deg,black 33.333%,#fdda24 33.333% 66.667%,#ef3340 66.667%)}
 #question {font-size:2.06rem;line-height:1.65;margin:0;text-wrap:balance;overflow-wrap:anywhere;white-space:pre-line}
 #solution {font-size:1.55rem;color:var(--gold)}
 .actions {display:flex;gap:.68rem;flex-wrap:wrap;justify-content:center}
@@ -348,6 +364,7 @@ button:enabled:active {transform:scale(.97)}
     <div>
       <label><input type="radio" name="question-set" value="A" checked>セットA</label>
       <label><input type="radio" name="question-set" value="B">セットB</label>
+      <label><input type="radio" name="question-set" value="C">セットC</label>
     </div>
   </fieldset>
   <fieldset>
@@ -376,6 +393,7 @@ button:enabled:active {transform:scale(.97)}
   <div id="menu" aria-label="問題パネル"></div>
   <div id="prompt" hidden>
     <b id="category"></b>
+    <div id="flag" role="img" hidden></div>
     <p id="question"></p>
     <div id="solution" aria-live="polite" hidden></div>
     <div class="actions">
@@ -619,6 +637,44 @@ const setB = [
   ]}
 ]
 
+const setC = [
+  { name:'国旗', items:[
+    ['この国旗はどこの国のものでしょう？','日本','japan'],
+    ['エッフェル塔がある国です。この国旗はどこの国のものでしょう？','フランス','france'],
+    ['首都はベルリンです。この国旗はどこの国のものでしょう？','ドイツ','germany'],
+    ['青い地に黄色い十字が入った、北欧のどの国の国旗でしょう？','スウェーデン','sweden'],
+    ['黒・黄・赤の縦じまが特徴の、ヨーロッパのどの国の国旗でしょう？','ベルギー','belgium']
+  ]},
+  { name:'ポケモン', items:[
+    ['黄色い体に赤いほっぺ、しっぽはカミナリの形。サトシの相棒といえば誰でしょう？','ピカチュウ'],
+    ['背中の大きな花のつぼみが開くとフシギバナになります。進化する直前のポケモンは何でしょう？','フシギソウ'],
+    ['ヒトカゲがリザードに進化しました。さらに進化すると何になるでしょう？','リザードン'],
+    ['イーブイに「みずのいし」を使うと、何に進化するでしょう？','シャワーズ'],
+    ['全国図鑑の番号が、ピカチュウは25番。では、ちょうど100番のポケモンは何でしょう？','ビリリダマ']
+  ]},
+  { name:'ドラゴンボール', items:[
+    ['ドラゴンボールを探す冒険に出る、孫悟飯のお父さんは誰でしょう？','孫悟空（そん ごくう）'],
+    ['地球のドラゴンボールを全部集めるには、何個必要でしょう？','7個'],
+    ['悟空とクリリンに武術を教え、亀の甲羅を背負っている師匠は誰でしょう？','亀仙人（かめせんにん）'],
+    ['サイヤ人の王子ベジータが、孫悟空を呼ぶときに使うサイヤ人の名前は何でしょう？','カカロット'],
+    ['ナメック星のドラゴンボールを集めると現れる、願いをかなえる龍の名前は何でしょう？','ポルンガ']
+  ]},
+  { name:'都道府県', items:[
+    ['那覇市があり、美ら海水族館で有名な県はどこでしょう？','沖縄県'],
+    ['たこ焼きで有名な道頓堀や通天閣があるのは何府でしょう？','大阪府'],
+    ['みかんの産地で、松山市に道後温泉があるのは何県でしょう？','愛媛県'],
+    ['日本でいちばん大きな湖、琵琶湖があるのは何県でしょう？','滋賀県'],
+    ['海に面していない県のうち、県庁所在地が甲府市であるのは何県でしょう？','山梨県']
+  ]},
+  { name:'ミックス', items:[
+    ['ポケモンをつかまえるために投げる、上が赤、下が白のボールの名前は何でしょう？','モンスターボール'],
+    ['孫悟空が空を飛ぶときに乗る、黄色い雲の名前は何でしょう？','筋斗雲（きんとうん）'],
+    ['国旗の中央に赤いカエデの葉が描かれている国はどこでしょう？','カナダ'],
+    ['香川県と瀬戸大橋でつながっている、本州の県はどこでしょう？','岡山県'],
+    ['ポケモンのゲームで、タイプが「みず・じめん」のヌオーに、通常の4倍のダメージを与える技のタイプは何でしょう？','くさタイプ']
+  ]}
+]
+
 const questionSets = {
   A: {
     categories:setA,
@@ -627,6 +683,10 @@ const questionSets = {
   B: {
     categories:setB,
     attackQuestion:['一列に並んだ人の中で、あなたは前から5番目、後ろからも5番目です。全部で何人でしょう？','9人']
+  },
+  C: {
+    categories:setC,
+    attackQuestion:['ドラゴンボールの一星球から七星球まで、7個の球に描かれた星を全部足すといくつでしょう？','28個（1＋2＋3＋4＋5＋6＋7）']
   }
 }
 
@@ -1003,6 +1063,7 @@ function renderMenu(size,asked) {
   for (const genre of genres) {
     const title = document.createElement('b')
     title.textContent = genre.name
+    if (genre.name.length > 5) title.classList.add('long-title')
     menu.append(title)
   }
   for (let level=0;level<size;level++) {
@@ -1040,7 +1101,11 @@ function renderQuiz() {
   const level = Math.floor(current / size)
   const {categories,attackQuestion} = questionSets[state.setId]
   const genre = categories[current % size]
-  const [question,answer] = attack ? attackQuestion : genre.items[level]
+  const [question,answer,flag] = attack ? attackQuestion : genre.items[level]
+  const flagView = get('#flag')
+  flagView.hidden = !flag
+  flagView.className = flag || ''
+  flagView.setAttribute('aria-label',flag ? '問題の国旗' : '')
   get('#category').textContent = attack ? '特別問題' : genre.name+'　'+'★'.repeat(level+1)
   get('#question').textContent = question
   get('#solution').hidden = !showSolution
