@@ -196,7 +196,10 @@ function dismissChance() {
   const wasVisible = !chanceBanner.hidden
   clearTimeout(timer)
   chanceBanner.hidden = true
-  if (wasVisible && state?.current === 'attack') playCue()
+  if (wasVisible && state?.current === 'attack') {
+    playCue()
+    render()
+  }
 }
 chanceBanner.onclick = dismissChance
 
@@ -306,15 +309,16 @@ async function choose(index) {
 nextQuestion.onclick = () => {
   if (!reviewing) return
   reviewing = false
-  render()
   if (state.current === 'attack') {
     chanceBanner.hidden = false
     chanceBanner.focus({preventScroll:true})
     timer = setTimeout(dismissChance,3200)
   }
+  render()
 }
 
 function resetStep() {
+  revealedCount = 0
   previewing = false
   reviewing = false
   choosingPlayer = false
@@ -394,6 +398,28 @@ function renderMenu(size,asked) {
   }
 }
 
+const segmenter = typeof Intl.Segmenter === 'function'
+  ? new Intl.Segmenter('ja',{granularity:'grapheme'}) : null
+let revealedCount = 0
+let questionTimer
+
+function revealQuestion(question) {
+  const line = get('#question')
+  const letters = segmenter ? Array.from(segmenter.segment(question),part => part.segment) : Array.from(question)
+  function drawText() {
+    line.textContent = letters.slice(0,revealedCount).join('')
+    // 未表示の部分も場所を確保して、改行時に文字とボタンが動かないようにする。
+    line.dataset.rest = letters.slice(revealedCount).join('')
+  }
+  drawText()
+  if (revealedCount >= letters.length || !chanceBanner.hidden) return
+  questionTimer = setInterval(() => {
+    revealedCount++
+    drawText()
+    if (revealedCount >= letters.length) clearInterval(questionTimer)
+  },500)
+}
+
 function renderQuiz() {
   const {size,asked,current,used} = state
   const selecting = current === null
@@ -415,13 +441,14 @@ function renderQuiz() {
   flagView.className = flag || ''
   flagView.setAttribute('aria-label',flag ? '問題の国旗' : '')
   get('#category').textContent = attack ? '特別問題' : genre.name+'　'+'★'.repeat(level+1)
-  get('#question').textContent = question
+  revealQuestion(question)
   get('#solution').hidden = !showSolution
   get('#solution').textContent = showSolution ? '答え　'+answer : ''
   get('#show-solution').textContent = showSolution ? '答えを隠す' : '答えを見る'
 }
 
 function render() {
+  clearInterval(questionTimer)
   retrySound.hidden = true
   const readOnly = previewing || reviewing
   const quiz = !readOnly && !choosingPlayer && !state.color && state.phase === 'take'
