@@ -28,31 +28,20 @@ screenButton.onclick = async () => {
 document.addEventListener('fullscreenchange',syncScreen)
 document.addEventListener('webkitfullscreenchange',syncScreen)
 
-// iPadでは、直接タップされたタイミングで音声を有効にしておく。
-let audioContext
-let cueBuffer
-function prepareCue() {
-  const Context = window.AudioContext || window.webkitAudioContext
-  if (!Context) return
-  if (!audioContext) {
-    audioContext = new Context()
-    const data = atob(get('#question-sound').src.split(',')[1])
-    const bytes = Uint8Array.from(data,c => c.charCodeAt(0))
-    cueBuffer = audioContext.decodeAudioData(bytes.buffer).catch(() => null)
-  }
-  audioContext.resume().catch(() => {})
-}
-
+// Safariではタップ中に直接再生を開始し、専用問題でも同じ要素を再利用する。
+const cue = get('#question-sound')
+const retrySound = get('#sound-retry')
 async function playCue() {
-  if (!audioContext) return
-  if (audioContext.state !== 'running') audioContext.resume().catch(() => {})
-  const buffer = await cueBuffer
-  if (!buffer) return
-  const source = audioContext.createBufferSource()
-  source.buffer = buffer
-  source.connect(audioContext.destination)
-  source.start()
+  retrySound.hidden = true
+  try {
+    if (cue.error) cue.load()
+    cue.currentTime = 0
+    await cue.play()
+  } catch (error) {
+    if (error.name !== 'AbortError') retrySound.hidden = false
+  }
 }
+get('#try-sound').onclick = retrySound.onclick = playCue
 const board = get('#board')
 const teams = get('#teams')
 const history = []
@@ -244,7 +233,7 @@ for (const button of document.querySelectorAll('[data-size]')) {
     revealing = false
     get('#setup').hidden = true
     render()
-    prepareCue()
+    get('#try-sound').hidden = true
   }
 }
 
@@ -264,6 +253,8 @@ get('#quit').onclick = get('#reset').onclick = () => {
   get('#quiz').hidden = true
   get('main').hidden = true
   get('#setup').hidden = false
+  get('#try-sound').hidden = false
+  retrySound.hidden = true
   document.body.prepend(screenButton)
 }
 
@@ -312,7 +303,6 @@ nextQuestion.onclick = () => {
   reviewing = false
   render()
   if (state.current === 'attack') {
-    prepareCue()
     chanceBanner.hidden = false
     chanceBanner.focus({preventScroll:true})
     timer = setTimeout(dismissChance,3200)
@@ -377,8 +367,8 @@ function renderMenu(size,asked) {
       tile.setAttribute('aria-label',(id+1)+'番 '+genre.name+' レベル'+(level+1)+(tile.disabled?' 出題済み':''))
       tile.onclick = () => {
         state = selectQuestion(state,id)
-        render()
         playCue()
+        render()
       }
       menu.append(tile)
     })
@@ -409,6 +399,7 @@ function renderQuiz() {
 }
 
 function render() {
+  retrySound.hidden = true
   const readOnly = previewing || reviewing
   const quiz = !readOnly && !choosingPlayer && !state.color && state.phase === 'take'
   get('#quiz').hidden = !quiz
