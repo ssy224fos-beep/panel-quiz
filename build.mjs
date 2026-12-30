@@ -6,5 +6,7 @@ const html = read('template.html')
   .replace('// GAME', () => read('game.mjs').replace(/^export /gm,''))
   .replace('// QUESTIONS', () => read('questions.mjs').replace(/^export /gm,''))
   .replace('// APP', () => read('app.mjs').replace(/^import .* from '.\/(game|questions)\.mjs'$/gm,''))
-const standalone = html.replace('/* SAMPLE */', () => read('sample.base64').trim())
+const standalone = html
+  .replace('/* CUE */', () => read('question.base64').trim())
+  .replace('/* SAMPLE */', () => read('sample.base64').trim())
 writeFileSync(new URL('index.html',import.meta.url),standalone)
