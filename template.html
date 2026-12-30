@@ -9,6 +9,8 @@
 </head>
 <body>
 <button id="screen" aria-pressed="false">全画面表示</button>
+<button id="try-sound">♪ 音を確認</button>
+<button id="sound-retry" hidden>出題音を再生できません。タップで再試行</button>
 <section id="setup">
   <h1>パネルクイズ</h1>
   <fieldset id="question-sets">
@@ -98,7 +100,7 @@
     <span class="hint">タップで最終盤面を見る</span>
   </button>
 </dialog>
-<audio id="question-sound" preload="auto" src="data:audio/wav;base64,/* CUE */"></audio>
+<audio id="question-sound" playsinline preload="auto" src="data:audio/wav;base64,/* CUE */"></audio>
 <script>
 'use strict'
 // GAME
