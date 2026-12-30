@@ -33,8 +33,16 @@ button:focus-visible {outline:3px dashed white;outline-offset:2px}
   background:#26395e;color:white;font-size:max(14px,.84rem);
   min-height:44px;padding:.45rem .72rem;white-space:nowrap;
 }
-body > #screen {
+body > #screen,#try-sound {
   position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));
+}
+#try-sound {
+  right:auto;left:max(10px,env(safe-area-inset-left));min-height:44px;
+  padding:.45rem .72rem;font-size:max(14px,.84rem);
+}
+#sound-retry {
+  position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);
+  z-index:12;background:var(--gold);color:var(--ink);padding:.7rem;
 }
 main header {flex-wrap:wrap;gap:.35rem}
 main header #screen {width:100%;order:-1}
