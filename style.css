@@ -29,6 +29,20 @@ button {
 button:disabled {cursor:default;opacity:1}
 button:focus-visible {outline:3px dashed white;outline-offset:2px}
 #setup {text-align:center}
+#screen {
+  background:#26395e;color:white;font-size:max(14px,.84rem);
+  min-height:44px;padding:.45rem .72rem;white-space:nowrap;
+}
+body > #screen {
+  position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));
+}
+main header {flex-wrap:wrap;gap:.35rem}
+main header #screen {width:100%;order:-1}
+#quiz header {flex-wrap:wrap}
+@media (max-aspect-ratio:1/1) {
+  body > #screen {position:static;justify-self:end;margin:.3rem}
+  #quiz header #screen {font-size:1rem}
+}
 #question-sets {margin:1rem auto}
 #question-sets div {display:flex;gap:.6rem}
 #question-sets label {
