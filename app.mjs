@@ -331,9 +331,12 @@ result.oncancel = event => event.preventDefault()
 function showResult(correct) {
   if (result.open) return
   playCue(get(correct ? '#correct-sound' : '#incorrect-sound'))
-  result.className = correct ? 'success' : 'failure'
-  get('#result-mark').textContent = correct ? '○' : '×'
-  get('#result-label').textContent = correct ? '正解' : '不正解'
+  const question = get('#question').getBoundingClientRect()
+  result.style.top = (question.top + question.height/2)+'px'
+  result.style.left = (question.left + question.width/2)+'px'
+  result.setAttribute('aria-label',correct ? '正解' : '不正解')
+  get('#success-image').hidden = !correct
+  get('#failure-image').hidden = correct
   result.showModal()
   setTimeout(() => {
     choosingPlayer = true
