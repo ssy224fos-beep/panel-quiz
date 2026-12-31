@@ -365,6 +365,103 @@ get('#back-step').onclick = () => {
   render()
 }
 
+const bank = get('#bank')
+const bankSet = get('#bank-set')
+const bankSize = get('#bank-size')
+const bankGenre = get('#bank-genre')
+const bankSearch = get('#bank-search')
+const bankAnswers = get('#bank-answers')
+const bankList = get('#bank-list')
+const specialGenre = 'アタックチャンス'
+for (const key of Object.keys(questionSets)) bankSet.add(new Option('セット'+key,key))
+
+function refreshGenres() {
+  const genres = new Set()
+  for (const [key,set] of Object.entries(questionSets)) {
+    if (bankSet.value && key !== bankSet.value) continue
+    for (const genre of set.categories.slice(0,Number(bankSize.value))) genres.add(genre.name)
+  }
+  genres.add(specialGenre)
+  const previous = bankGenre.value
+  bankGenre.replaceChildren(new Option('全ジャンル',''))
+  for (const name of genres) bankGenre.add(new Option(name,name))
+  if (genres.has(previous)) bankGenre.value = previous
+  renderBank()
+}
+
+function renderBank() {
+  const size = Number(bankSize.value)
+  const query = bankSearch.value.trim().normalize('NFKC').toLowerCase()
+  const rows = []
+  function addRow(key,genre,number,[prompt,answer,flag]) {
+    if (bankGenre.value && genre !== bankGenre.value) return
+    if (!prompt.normalize('NFKC').toLowerCase().includes(query)) return
+    const row = document.createElement('article')
+    const info = document.createElement('b')
+    info.textContent = 'セット'+key+'　'+number+'　'+genre
+    if (flag) {
+      const picture = document.createElement('div')
+      picture.className = 'flag '+flag
+      picture.setAttribute('role','img')
+      picture.setAttribute('aria-label','問題の国旗')
+      info.append(picture)
+    }
+    const question = document.createElement('p')
+    question.textContent = prompt
+    const solution = document.createElement('strong')
+    solution.textContent = answer
+    const toggle = document.createElement('button')
+    function showAnswer(show) {
+      solution.hidden = !show
+      toggle.textContent = show ? '答えを隠す' : '答えを見る'
+      toggle.setAttribute('aria-expanded',show)
+    }
+    toggle.onclick = () => showAnswer(solution.hidden)
+    showAnswer(bankAnswers.getAttribute('aria-pressed') === 'true')
+    const controls = document.createElement('div')
+    controls.append(solution,toggle)
+    row.append(info,question,controls)
+    rows.push(row)
+  }
+  for (const [key,set] of Object.entries(questionSets)) {
+    if (bankSet.value && key !== bankSet.value) continue
+    const genres = set.categories.slice(0,size)
+    for (let level=0;level<size;level++) {
+      genres.forEach((genre,column) => {
+        const id = level*size+column+1
+        addRow(key,genre.name,id+'番　レベル'+(level+1),genre.items[level])
+      })
+    }
+    addRow(key,specialGenre,'専用',set.attackQuestion)
+  }
+  get('#bank-count').textContent = rows.length+'問'
+  bankList.replaceChildren(...rows)
+  if (!rows.length) bankList.textContent = '該当する問題はありません'
+  bankList.scrollTop = 0
+}
+
+function toggleAnswers(visible) {
+  bankAnswers.setAttribute('aria-pressed',visible)
+  bankAnswers.textContent = visible ? '答えを一括で隠す' : '答えを一括表示'
+}
+bankAnswers.onclick = () => {
+  const y = bankList.scrollTop
+  toggleAnswers(bankAnswers.getAttribute('aria-pressed') !== 'true')
+  renderBank()
+  bankList.scrollTop = y
+}
+bankSet.onchange = bankSize.onchange = refreshGenres
+bankGenre.onchange = bankSearch.oninput = renderBank
+get('#open-bank').onclick = () => {
+  bankSet.value = bankGenre.value = bankSearch.value = ''
+  bankSize.value = '5'
+  toggleAnswers(false)
+  refreshGenres()
+  bank.showModal()
+}
+get('#close-bank').onclick = () => bank.close()
+bank.onclose = () => bankList.replaceChildren()
+
 function renderMenu(size,asked) {
   const menu = get('#menu')
   menu.replaceChildren()
@@ -467,7 +564,7 @@ function renderQuiz() {
   const [question,answer,flag] = attack ? attackQuestion : genre.items[level]
   const flagView = get('#flag')
   flagView.hidden = !flag
-  flagView.className = flag || ''
+  flagView.className = flag ? 'flag '+flag : ''
   flagView.setAttribute('aria-label',flag ? '問題の国旗' : '')
   get('#category').textContent = attack ? '特別問題' : genre.name+'　'+'★'.repeat(level+1)
   revealQuestion(question)
