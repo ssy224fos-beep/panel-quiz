@@ -355,7 +355,9 @@ button:enabled:active {transform:scale(.97)}
   background:transparent;overflow:visible;outline:none;
 }
 #result::backdrop {background:#030a2033}
-#result img {display:block;width:100%;height:auto;border-radius:.7rem;box-shadow:0 .5rem 2rem #0007}
+#result img {display:block;width:100%;height:auto}
+#success-image {clip-path:url(#success-cut)}
+#failure-image {clip-path:url(#failure-cut)}
 @media (prefers-reduced-motion:no-preference) {
   #result[open] img {animation:result-pop .52s cubic-bezier(.18,1.46,.34,1) both}
 }
