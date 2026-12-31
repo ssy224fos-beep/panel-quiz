@@ -109,7 +109,38 @@ main header #screen {width:100%;order:-1}
   #board .flip {animation:none;transform:rotateY(180deg)}
 }
 h1 {font-size:3rem;margin:0}
-#setup p {color:#c7d8f4;margin:1rem 0 2rem}
+.start-row {display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:.85rem 0}
+#setup p {color:#c7d8f4;margin:0}
+#open-bank {font-size:max(13px,.8rem);padding:.5rem;min-height:44px}
+#bank {
+  width:min(96vw,72rem);height:93vh;height:93dvh;padding:0;
+  font-size:clamp(16px,1.4vw,24px);text-align:left;
+}
+#bank[open] {display:flex;flex-direction:column}
+#bank header {gap:1em;padding:.75em 1em}
+#bank-title {font-size:1.4em;margin:0}
+#bank-count {flex:1}
+#bank button,#bank select,#bank input {
+  font:inherit;font-size:.9em;min-height:44px;padding:.45em .7em;
+  border:1px solid #526da4;border-radius:.45em;background:#24375a;color:white;
+}
+#bank .filters {display:flex;flex-wrap:wrap;gap:.5em;padding:0 1em .8em}
+#bank-search {flex:1;min-width:9em}
+#bank #bank-answers {background:var(--gold);color:var(--ink)}
+#bank-list {overflow-y:auto;overscroll-behavior:contain;padding:0 1em 1em}
+#bank article {
+  display:grid;grid-template-columns:12em 1fr minmax(8em,23%);
+  align-items:center;gap:1em;padding:1em .3em;border-top:1px solid #395178;
+}
+#bank article b {color:var(--gold);font-size:.9em}
+#bank article p {white-space:pre-line;margin:0;line-height:1.6;overflow-wrap:anywhere}
+#bank article strong {font-size:1em;color:#83f1c4;overflow-wrap:anywhere}
+#bank article div:has(strong) {display:grid;gap:.4em}
+#bank .flag {width:6em;margin-top:.65em}
+@media (max-width:760px) {
+  #bank article {grid-template-columns:1fr;gap:.65em}
+  .start-row {flex-wrap:wrap;justify-content:center}
+}
 .sizes,main,header,footer,#teams button {display:flex;align-items:center;justify-content:space-between}
 .sizes {gap:1rem}
 .sizes button {font-size:2.6rem;padding:1rem 2.4rem;background:#234db2}
@@ -280,19 +311,19 @@ button:enabled:active {transform:scale(.97)}
   padding:2rem;text-align:center;
 }
 #category {color:var(--gold);font-size:1.34rem}
-#flag {
+.flag {
   width:15rem;aspect-ratio:3/2;flex:none;
   box-shadow:0 0 0 1px #ffffff50,0 .4rem 1rem #0005;
 }
-#flag.japan {background:radial-gradient(circle closest-side,#bc002d 60%,white 60%)}
-#flag.france {background:linear-gradient(90deg,#002395 33.333%,white 33.333% 66.667%,#ed2939 66.667%)}
-#flag.germany {aspect-ratio:5/3;background:linear-gradient(black 33.333%,#d00 33.333% 66.667%,#ffce00 66.667%)}
-#flag.sweden {
+.flag.japan {background:radial-gradient(circle closest-side,#bc002d 60%,white 60%)}
+.flag.france {background:linear-gradient(90deg,#002395 33.333%,white 33.333% 66.667%,#ed2939 66.667%)}
+.flag.germany {aspect-ratio:5/3;background:linear-gradient(black 33.333%,#d00 33.333% 66.667%,#ffce00 66.667%)}
+.flag.sweden {
   aspect-ratio:16/10;
   background:linear-gradient(90deg,transparent 31.25%,#ffcd00 31.25% 43.75%,transparent 43.75%),
     linear-gradient(#006aa7 40%,#ffcd00 40% 60%,#006aa7 60%);
 }
-#flag.belgium {aspect-ratio:15/13;background:linear-gradient(90deg,black 33.333%,#fdda24 33.333% 66.667%,#ef3340 66.667%)}
+.flag.belgium {aspect-ratio:15/13;background:linear-gradient(90deg,black 33.333%,#fdda24 33.333% 66.667%,#ef3340 66.667%)}
 #question {font-size:2.06rem;line-height:1.65;margin:0;text-wrap:balance;overflow-wrap:anywhere;white-space:pre-line}
 #question::after {content:attr(data-rest);visibility:hidden}
 #solution {font-size:1.55rem;color:var(--gold)}
