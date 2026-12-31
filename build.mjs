@@ -7,6 +7,7 @@ const html = read('template.html')
   .replace('// QUESTIONS', () => read('questions.mjs').replace(/^export /gm,''))
   .replace('// APP', () => read('app.mjs').replace(/^import .* from '.\/(game|questions)\.mjs'$/gm,''))
 const standalone = html
+  .replace('/* TITLE */', () => read('title.base64').trim())
   .replace('/* CUE */', () => read('question.base64').trim())
   .replace('/* CORRECT */', () => read('correct.base64').trim())
   .replace('/* INCORRECT */', () => read('incorrect.base64').trim())
