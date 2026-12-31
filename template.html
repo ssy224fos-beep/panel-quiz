@@ -128,9 +128,9 @@
     <span class="hint">タップで最終盤面を見る</span>
   </button>
 </dialog>
-<dialog id="result" aria-labelledby="result-label">
-  <div id="result-mark" aria-hidden="true"></div>
-  <div id="result-label"></div>
+<dialog id="result" aria-label="判定">
+  <img id="success-image" alt="正解！" width="216" height="204" src="data:image/png;base64,/* SUCCESS */" hidden>
+  <img id="failure-image" alt="不正解…" width="216" height="187" src="data:image/png;base64,/* FAILURE */" hidden>
 </dialog>
 <audio id="question-sound" playsinline preload="auto" src="data:audio/mpeg;base64,/* CUE */"></audio>
 <audio id="correct-sound" playsinline preload="auto" src="data:audio/mpeg;base64,/* CORRECT */"></audio>
