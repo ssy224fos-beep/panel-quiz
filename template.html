@@ -32,12 +32,33 @@
     <button id="sample" hidden>サンプルに戻す</button>
   </div>
   <small id="picture-status" role="status">サンプルを使用</small>
-  <p>盤面のサイズを選んでください</p>
+  <div class="start-row">
+    <p>盤面のサイズを選んでください</p>
+    <button id="open-bank" aria-haspopup="dialog">管理者用・問題一覧</button>
+  </div>
   <div class="sizes">
     <button data-size="4">4×4<small>16枚・全17問</small></button>
     <button data-size="5">5×5<small>25枚・全26問</small></button>
   </div>
 </section>
+<dialog id="bank" aria-labelledby="bank-title">
+  <header>
+    <h2 id="bank-title">問題一覧</h2>
+    <span id="bank-count" role="status"></span>
+    <button id="close-bank" autofocus>閉じる</button>
+  </header>
+  <div class="filters">
+    <select id="bank-set" aria-label="問題セット"><option value="">全セット</option></select>
+    <select id="bank-size" aria-label="盤面サイズ">
+      <option value="5">5×5（全問）</option>
+      <option value="4">4×4</option>
+    </select>
+    <select id="bank-genre" aria-label="ジャンル"></select>
+    <input type="search" id="bank-search" aria-label="問題文を検索" placeholder="問題文を検索">
+    <button id="bank-answers" aria-pressed="false">答えを一括表示</button>
+  </div>
+  <div id="bank-list"></div>
+</dialog>
 <section id="quiz" hidden>
   <header>
     <span id="progress"></span>
