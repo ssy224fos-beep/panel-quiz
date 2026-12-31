@@ -128,6 +128,22 @@
     <span class="hint">タップで最終盤面を見る</span>
   </button>
 </dialog>
+<!-- 元画像の座標で、記号と文字の縁取りに沿って表示領域を指定する。 -->
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <clipPath id="success-cut" clipPathUnits="objectBoundingBox" transform="scale(.00462963 .00490196)">
+        <path clip-rule="evenodd" d="M19 96a84 84 0 1 0 168 0a84 84 0 1 0 -168 0 M58 95a44 44 0 1 0 88 0a44 44 0 1 0 -88 0"/>
+        <path d="M14 65L90 58L91 78L66 81L67 87L88 84L90 105L69 108L69 116L97 113L100 135L18 142L16 122L23 121L20 84L44 82L47 117L50 117L46 83L16 86Z"/>
+        <path d="M87 114L95 96L96 72L92 66L108 40L119 42L132 49L135 46L175 51L171 83L190 70L211 87L178 135L166 130L162 116L145 125L135 125L122 120L111 122L106 106L99 121Z"/>
+        <circle cx="163" cy="138" r="16"/>
+    </clipPath>
+    <clipPath id="failure-cut" clipPathUnits="objectBoundingBox" transform="scale(.00462963 .00534759)">
+        <path d="M25 49C6 29 33 3 52 23L96 67L140 22C158 3 187 29 167 50L122 94L167 139C185 158 158 181 139 165L95 120L51 165C31 183 6 157 25 137L69 93Z"/>
+        <path d="M14 68L76 54L79 63L129 62L130 70L142 69L153 74L176 76L173 96L174 120L151 130L146 112L143 127L119 125L114 119L75 117L73 108L67 105L68 120L49 124L43 100L32 116L17 105L34 81L19 84Z"/>
+        <circle cx="171" cy="123" r="7"/><circle cx="185" cy="123" r="7"/><circle cx="198" cy="123" r="7"/>
+    </clipPath>
+  </defs>
+</svg>
 <dialog id="result" aria-label="判定">
   <img id="success-image" alt="正解！" width="216" height="204" src="data:image/png;base64,/* SUCCESS */" hidden>
   <img id="failure-image" alt="不正解…" width="216" height="187" src="data:image/png;base64,/* FAILURE */" hidden>
