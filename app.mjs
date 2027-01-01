@@ -392,6 +392,11 @@ function showResult(correct) {
   get('#failure-image').hidden = correct
   result.showModal()
   setTimeout(() => {
+    if (!correct && paused && state.size === 5) {
+      result.close()
+      resumeQuestion()
+      return
+    }
     choosingPlayer = true
     render()
     result.close()
@@ -577,11 +582,12 @@ get('#stop').onclick = () => {
   paused = true
   updateControls(false)
 }
-get('#resume').onclick = () => {
+function resumeQuestion() {
   paused = false
   showSolution = false
   render()
 }
+get('#resume').onclick = resumeQuestion
 
 function updateControls(typing) {
   get('#stop').hidden = !typing
