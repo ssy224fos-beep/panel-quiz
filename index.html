@@ -86,11 +86,11 @@ main header #screen {width:100%;order:-1}
 #answer:not([hidden]) + #final {
   background:#26395e;color:white;font-size:.95rem;
 }
-#board .answer-image {
+:is(#board,#sim-board) .answer-image {
   grid-area:1 / 1 / -1 / -1;
   width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;
 }
-#board .flip {
+:is(#board,#sim-board) .flip {
   position:relative;transform-style:preserve-3d;
   animation:turn-panel .75s ease-in-out forwards;
 }
@@ -109,14 +109,14 @@ main header #screen {width:100%;order:-1}
   object-fit:contain;
 }
 @media (prefers-reduced-motion:no-preference) {
-  #board.zoom-start .flip img {object-fit:cover;transform:translate(43.2%,43.2%) scale(2.2)}
+  :is(#board,#sim-board).zoom-start .flip img {object-fit:cover;transform:translate(43.2%,43.2%) scale(2.2)}
 }
 @keyframes turn-panel {
   from {transform:perspective(32rem) rotateY(0deg)}
   to {transform:perspective(32rem) rotateY(180deg)}
 }
 @media (prefers-reduced-motion:reduce) {
-  #board .flip {animation:none;transform:rotateY(180deg)}
+  :is(#board,#sim-board) .flip {animation:none;transform:rotateY(180deg)}
 }
 h1 {font-size:3rem;margin:0}
 #setup h1 img {
@@ -164,7 +164,7 @@ h1 {font-size:3rem;margin:0}
 .sizes button:first-child {background:var(--gold);color:var(--ink)}
 .sizes small {display:block;margin-top:.35rem}
 main {gap:1.55rem}
-#board {
+:is(#board,#sim-board) {
   width:35rem;
   aspect-ratio:1;
   display:grid;
@@ -172,7 +172,7 @@ main {gap:1.55rem}
   grid-template-rows:repeat(var(--size),1fr);
   gap:.42rem;
 }
-#board button {
+:is(#board,#sim-board) button {
   padding:0;
   font:900 2.85rem Arial,sans-serif;
   background:linear-gradient(#374a70,#243657);
@@ -182,8 +182,8 @@ main {gap:1.55rem}
 .green {background:#00844c!important}
 .white {background:#f3f6ff!important;color:var(--ink)}
 .blue {background:#1959dd!important}
-#board .available {background:var(--gold);color:var(--ink)}
-#board .target {
+:is(#board,#sim-board) .available {background:var(--gold);color:var(--ink)}
+:is(#board,#sim-board) .target {
   outline:.27rem solid var(--gold);
   outline-offset:-.27rem;
   box-shadow:0 0 .5rem #ffd638aa;
@@ -401,6 +401,14 @@ button:enabled:active {transform:scale(.97)}
 #pdf-settings input {max-width:100%;font-size:1rem}
 #pdf-status {display:block;margin:.4rem}
 #start-random {margin:auto;background:var(--gold);color:var(--ink);font-size:2rem;padding:1rem 2rem}
+
+#bank header {flex-wrap:wrap;gap:.5em}
+#simulation {width:min(96vw,50rem);padding:1rem}
+#simulation header,#simulation footer {display:flex;align-items:center;justify-content:center;gap:.65rem;flex-wrap:wrap}
+#simulation :is(button,select) {font-size:1rem;min-height:44px;padding:.55rem .85rem}
+#simulation #sim-board {width:min(85vw,calc(93dvh - 13rem),35rem);margin:1rem auto}
+#simulation #sim-board button {font-size:clamp(1rem,4vh,2.3rem);padding:0;min-height:0}
+#sim-answer {background:var(--gold);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -446,6 +454,7 @@ button:enabled:active {transform:scale(.97)}
   <header>
     <h2 id="bank-title">問題一覧</h2>
     <span id="bank-count" role="status"></span>
+    <button id="simulate">最終問題を試す</button>
     <button id="close-bank" autofocus>閉じる</button>
   </header>
   <div class="filters">
@@ -459,6 +468,21 @@ button:enabled:active {transform:scale(.97)}
     <button id="bank-answers" aria-pressed="false">答えを一括表示</button>
   </div>
   <div id="bank-list"></div>
+</dialog>
+<dialog id="simulation" aria-label="最終問題のシミュレーション">
+  <header>
+    <b>最終問題・7枚オープン</b>
+    <select id="sim-size" aria-label="練習用の盤面サイズ">
+      <option value="4">4×4</option>
+      <option value="5">5×5</option>
+    </select>
+    <button id="sim-close">問題一覧に戻る</button>
+  </header>
+  <div id="sim-board" aria-label="練習用パネル"></div>
+  <footer>
+    <button id="sim-again">場所を変えて再生</button>
+    <button id="sim-answer" disabled>正解発表</button>
+  </footer>
 </dialog>
 <section id="quiz" hidden>
   <header>
@@ -943,7 +967,7 @@ finalButton.onclick = () => {
 }
 
 // 盤面を作り直した場合は、古い演出の完了通知を無視する。
-async function afterFlips(lastCard,done) {
+async function afterFlips(board,lastCard,done) {
   if (lastCard) {
     const animations = lastCard.getAnimations()
     await Promise.allSettled(animations.map(animation => animation.finished))
@@ -953,13 +977,13 @@ async function afterFlips(lastCard,done) {
 }
 
 let imageTour
-function startImageTour() {
+function startImageTour(board,ready) {
   const images = board.querySelectorAll('.flip img')
   const first = images[0]
   if (!first) return
   if (!first.naturalWidth) {
     first.onload = () => {
-      if (board.contains(first)) startImageTour()
+      if (board.contains(first)) startImageTour(board,ready)
     }
     return
   }
@@ -977,21 +1001,27 @@ function startImageTour() {
     for (const image of images) image.animate(imageTour,12000)
   }
   board.classList.remove('zoom-start')
-  answerButton.hidden = false
+  ready()
 }
 
 answerButton.onclick = () => {
   if (!revealing || answerButton.hidden) return
   answerButton.hidden = true
+  showFullImage(board,state.size,() => {
+    get('#phase').textContent = '正解発表'
+    get('main h2').textContent = '正解はこちら！'
+  })
+}
+
+function showFullImage(board,size,done) {
   const motion = board.querySelector('.flip img')?.getAnimations()[0]
-  flipPanels(() => true,() => {
+  flipPanels(board,size,() => true,() => {
     const image = document.createElement('img')
     image.src = questionImage
     image.alt = '最終問題の正解画像'
     image.className = 'answer-image'
     board.replaceChildren(image)
-    get('#phase').textContent = '正解発表'
-    get('main h2').textContent = '正解はこちら！'
+    done()
   })
   if (motion && motion.currentTime !== null) {
     for (const image of board.querySelectorAll('.flip img')) {
@@ -1002,19 +1032,18 @@ answerButton.onclick = () => {
   }
 }
 
-function flipPanels(include,done) {
+function flipPanels(board,size,include,done) {
   let lastCard
   let delay = 0
-  state.board.forEach((owner,index) => {
-    const tile = board.children[index]
-    if (tile.tagName !== 'BUTTON' || !include(owner)) return
-    lastCard = flipTile(tile,index,delay)
+  Array.from(board.children).forEach((tile,index) => {
+    if (tile.tagName !== 'BUTTON' || !include(index)) return
+    lastCard = flipTile(tile,index,delay,size)
     delay += 120
   })
-  afterFlips(lastCard,done)
+  afterFlips(board,lastCard,done)
 }
 
-function flipTile(tile,index,delay) {
+function flipTile(tile,index,delay,size) {
   const card = document.createElement('div')
   card.className = 'flip'
   card.style.animationDelay = delay + 'ms'
@@ -1023,8 +1052,8 @@ function flipTile(tile,index,delay) {
   const image = document.createElement('img')
   image.alt = ''
   image.src = questionImage
-  image.style.left = -(index % state.size)*100 + '%'
-  image.style.top = -Math.floor(index / state.size)*100 + '%'
+  image.style.left = -(index % size)*100 + '%'
+  image.style.top = -Math.floor(index / size)*100 + '%'
   back.append(image)
   tile.replaceWith(card)
   card.append(tile,back)
@@ -1594,7 +1623,9 @@ function render() {
     board.append(tile)
   })
   if (revealing) {
-    flipPanels(owner => leaders.includes(owner),startImageTour)
+    flipPanels(board,size,index => leaders.includes(state.board[index]),() => {
+      startImageTour(board,() => { answerButton.hidden = false })
+    })
   }
 
   teams.replaceChildren()
@@ -1615,6 +1646,48 @@ function render() {
     teams.append(button)
   }
 }
+
+const simulation = get('#simulation')
+const simBoard = get('#sim-board')
+const simSize = get('#sim-size')
+const simAnswer = get('#sim-answer')
+
+function simulateFinal() {
+  const size = Number(simSize.value)
+  simAnswer.disabled = true
+  simBoard.replaceChildren()
+  simBoard.style.setProperty('--size',size)
+  simBoard.classList.add('zoom-start')
+  const positions = Array.from({length:size*size},(_,index)=>index)
+  for (const index of positions) {
+    const tile = document.createElement('button')
+    tile.disabled = true
+    tile.textContent = index+1
+    tile.className = styles[1+index%4]
+    simBoard.append(tile)
+  }
+  const open = new Set()
+  while (open.size < 7) {
+    const index = Math.floor(Math.random()*positions.length)
+    open.add(positions.splice(index,1)[0])
+  }
+  flipPanels(simBoard,size,index=>open.has(index),()=>{
+    startImageTour(simBoard,()=>{simAnswer.disabled = false})
+  })
+}
+
+get('#simulate').onclick = () => {
+  simSize.value = bankSize.value
+  simulation.showModal()
+  simulateFinal()
+}
+simSize.onchange = get('#sim-again').onclick = simulateFinal
+simAnswer.onclick = () => {
+  simAnswer.disabled = true
+  showFullImage(simBoard,Number(simSize.value),()=>{})
+}
+get('#sim-close').onclick = () => simulation.close()
+simulation.onclose = () => simBoard.replaceChildren()
 
 </script>
 </body>
