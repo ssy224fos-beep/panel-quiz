@@ -141,3 +141,21 @@ for (const size of [4,5]) {
   }
 }
 test('同点',()=>assert.deepEqual(winners({board:[1,2,3,4]}),[1,2,3,4]))
+
+import {parseQuizPage,drawQuestions} from './questions.mjs'
+
+test('PDFのルビ・注記を除き、折り返した問題と答えを対応させる',()=>{
+  const item=(str,x,y,font=9)=>({str,transform:[font,0,0,font,x,y]})
+  const items=[item('1.',41,656),item('日本で',75,656),item('にほん',75,664,5),
+    item('どこでしょう？',75,640),item('東京',373,656),item('都',373,640),
+    item('【補足】',373,624),item('解説',75,610)]
+  assert.deepEqual(parseQuizPage(items),[['日本でどこでしょう？','東京都']])
+})
+
+test('セットDは通常25問と専用1問を重複せずに抽選する',()=>{
+  const pool = Array.from({length:50},(_,i)=>[String(i),'答え'])
+  const deck = drawQuestions(pool)
+  assert.equal(new Set(deck).size,26)
+  assert.ok(deck.every(pair=>pool.includes(pair)))
+  assert.throws(()=>drawQuestions(pool.slice(0,25)))
+})
