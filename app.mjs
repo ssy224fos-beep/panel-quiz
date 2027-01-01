@@ -105,7 +105,7 @@ finalButton.onclick = () => {
 }
 
 // 盤面を作り直した場合は、古い演出の完了通知を無視する。
-async function afterFlips(lastCard,done) {
+async function afterFlips(board,lastCard,done) {
   if (lastCard) {
     const animations = lastCard.getAnimations()
     await Promise.allSettled(animations.map(animation => animation.finished))
@@ -115,13 +115,13 @@ async function afterFlips(lastCard,done) {
 }
 
 let imageTour
-function startImageTour() {
+function startImageTour(board,ready) {
   const images = board.querySelectorAll('.flip img')
   const first = images[0]
   if (!first) return
   if (!first.naturalWidth) {
     first.onload = () => {
-      if (board.contains(first)) startImageTour()
+      if (board.contains(first)) startImageTour(board,ready)
     }
     return
   }
@@ -139,21 +139,27 @@ function startImageTour() {
     for (const image of images) image.animate(imageTour,12000)
   }
   board.classList.remove('zoom-start')
-  answerButton.hidden = false
+  ready()
 }
 
 answerButton.onclick = () => {
   if (!revealing || answerButton.hidden) return
   answerButton.hidden = true
+  showFullImage(board,state.size,() => {
+    get('#phase').textContent = '正解発表'
+    get('main h2').textContent = '正解はこちら！'
+  })
+}
+
+function showFullImage(board,size,done) {
   const motion = board.querySelector('.flip img')?.getAnimations()[0]
-  flipPanels(() => true,() => {
+  flipPanels(board,size,() => true,() => {
     const image = document.createElement('img')
     image.src = questionImage
     image.alt = '最終問題の正解画像'
     image.className = 'answer-image'
     board.replaceChildren(image)
-    get('#phase').textContent = '正解発表'
-    get('main h2').textContent = '正解はこちら！'
+    done()
   })
   if (motion && motion.currentTime !== null) {
     for (const image of board.querySelectorAll('.flip img')) {
@@ -164,19 +170,18 @@ answerButton.onclick = () => {
   }
 }
 
-function flipPanels(include,done) {
+function flipPanels(board,size,include,done) {
   let lastCard
   let delay = 0
-  state.board.forEach((owner,index) => {
-    const tile = board.children[index]
-    if (tile.tagName !== 'BUTTON' || !include(owner)) return
-    lastCard = flipTile(tile,index,delay)
+  Array.from(board.children).forEach((tile,index) => {
+    if (tile.tagName !== 'BUTTON' || !include(index)) return
+    lastCard = flipTile(tile,index,delay,size)
     delay += 120
   })
-  afterFlips(lastCard,done)
+  afterFlips(board,lastCard,done)
 }
 
-function flipTile(tile,index,delay) {
+function flipTile(tile,index,delay,size) {
   const card = document.createElement('div')
   card.className = 'flip'
   card.style.animationDelay = delay + 'ms'
@@ -185,8 +190,8 @@ function flipTile(tile,index,delay) {
   const image = document.createElement('img')
   image.alt = ''
   image.src = questionImage
-  image.style.left = -(index % state.size)*100 + '%'
-  image.style.top = -Math.floor(index / state.size)*100 + '%'
+  image.style.left = -(index % size)*100 + '%'
+  image.style.top = -Math.floor(index / size)*100 + '%'
   back.append(image)
   tile.replaceWith(card)
   card.append(tile,back)
@@ -756,7 +761,9 @@ function render() {
     board.append(tile)
   })
   if (revealing) {
-    flipPanels(owner => leaders.includes(owner),startImageTour)
+    flipPanels(board,size,index => leaders.includes(state.board[index]),() => {
+      startImageTour(board,() => { answerButton.hidden = false })
+    })
   }
 
   teams.replaceChildren()
@@ -777,3 +784,45 @@ function render() {
     teams.append(button)
   }
 }
+
+const simulation = get('#simulation')
+const simBoard = get('#sim-board')
+const simSize = get('#sim-size')
+const simAnswer = get('#sim-answer')
+
+function simulateFinal() {
+  const size = Number(simSize.value)
+  simAnswer.disabled = true
+  simBoard.replaceChildren()
+  simBoard.style.setProperty('--size',size)
+  simBoard.classList.add('zoom-start')
+  const positions = Array.from({length:size*size},(_,index)=>index)
+  for (const index of positions) {
+    const tile = document.createElement('button')
+    tile.disabled = true
+    tile.textContent = index+1
+    tile.className = styles[1+index%4]
+    simBoard.append(tile)
+  }
+  const open = new Set()
+  while (open.size < 7) {
+    const index = Math.floor(Math.random()*positions.length)
+    open.add(positions.splice(index,1)[0])
+  }
+  flipPanels(simBoard,size,index=>open.has(index),()=>{
+    startImageTour(simBoard,()=>{simAnswer.disabled = false})
+  })
+}
+
+get('#simulate').onclick = () => {
+  simSize.value = bankSize.value
+  simulation.showModal()
+  simulateFinal()
+}
+simSize.onchange = get('#sim-again').onclick = simulateFinal
+simAnswer.onclick = () => {
+  simAnswer.disabled = true
+  showFullImage(simBoard,Number(simSize.value),()=>{})
+}
+get('#sim-close').onclick = () => simulation.close()
+simulation.onclose = () => simBoard.replaceChildren()
