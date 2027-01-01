@@ -386,3 +386,8 @@ button:enabled:active {transform:scale(.97)}
   #players input {flex:1}
   #edit {font-size:1.3rem}
 }
+
+#pdf-settings {margin:.5rem auto}
+#pdf-settings input {max-width:100%;font-size:1rem}
+#pdf-status {display:block;margin:.4rem}
+#start-random {margin:auto;background:var(--gold);color:var(--ink);font-size:2rem;padding:1rem 2rem}
