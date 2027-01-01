@@ -26,6 +26,10 @@
     <legend>回答者の名前（任意）</legend>
     <div id="players"></div>
   </fieldset>
+  <div id="pdf-settings" hidden>
+    <label>問題集PDFを選択 <input type="file" id="quiz-pdf" accept=".pdf,application/pdf"></label>
+    <small id="pdf-status" role="status">端末内で読み込みます（ゲームごとに26問を抽選）</small>
+  </div>
   <div id="picture-settings">
     <span>最終問題の画像</span>
     <button id="select-picture">画像を変更</button>
@@ -39,7 +43,7 @@
   </div>
   <div class="sizes">
     <button data-size="4">4×4<small>16枚・全17問</small></button>
-    <button data-size="5" hidden disabled>5×5<small>セットD 準備中</small></button>
+    <button data-size="5" hidden disabled>5×5<small>問題集PDFを選択してください</small></button>
   </div>
 </section>
 <dialog id="bank" aria-labelledby="bank-title">
@@ -66,6 +70,7 @@
     <h2 id="step" aria-live="polite"></h2>
     <button id="peek">盤面を見る</button>
   </header>
+  <button id="start-random" hidden>次の問題を開始</button>
   <div id="menu" aria-label="問題パネル"></div>
   <div id="prompt" hidden>
     <b id="category"></b>
