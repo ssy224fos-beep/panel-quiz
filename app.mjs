@@ -1,5 +1,5 @@
 import { startMatch, moves, applyPanel, count, winners, colors, selectQuestion } from './game.mjs'
-import { questionSets } from './questions.mjs'
+import { questionSets, parseQuizPage, drawQuestions } from './questions.mjs'
 
 const names = ['空き','赤','緑','白','青']
 const styles = ['empty','red','green','white','blue']
@@ -233,15 +233,51 @@ function celebrate() {
   victory.showModal()
 }
 
+let pdfPool = []
+const pdfInput = get('#quiz-pdf')
+const pdfStatus = get('#pdf-status')
+pdfInput.onchange = async () => {
+  const file = pdfInput.files[0]
+  if (!file) return
+  pdfInput.disabled = true
+  pdfPool = []
+  syncBoardSize()
+  let doc
+  try {
+    // PDFの内容は端末内だけで扱い、公開データやストレージに保存しない。
+    const base = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/'
+    pdfStatus.textContent = 'PDFを読み込み中…'
+    const pdf = await import(base+'build/pdf.min.mjs')
+    pdf.GlobalWorkerOptions.workerSrc = base+'build/pdf.worker.min.mjs'
+    doc = await pdf.getDocument({data:await file.arrayBuffer(),cMapUrl:base+'cmaps/',cMapPacked:true,isEvalSupported:false}).promise
+    const pairs = new Map()
+    for (let page=5;page<=Math.min(doc.numPages,65);page++) {
+      const content = await (await doc.getPage(page)).getTextContent()
+      for (const [q,a] of parseQuizPage(content.items)) pairs.set(q,a)
+    }
+    if (pairs.size < 26) throw new Error('問題不足')
+    pdfPool = [...pairs]
+    pdfStatus.textContent = pdfPool.length+'問を読み込みました'
+  } catch (error) {
+    pdfStatus.textContent = '読み込めませんでした。通信環境と問題集PDFを確認してください。'
+    pdfInput.value = ''
+  } finally {
+    pdfInput.disabled = false
+    syncBoardSize()
+    doc?.destroy()
+  }
+}
+
 const sizeButtons = document.querySelectorAll('[data-size]')
 function syncBoardSize() {
   const set = questionSets[get('input[name="question-set"]:checked').value]
+  get('#pdf-settings').hidden = set.size !== 5
   for (const button of sizeButtons) {
     button.hidden = Number(button.dataset.size) !== set.size
-    button.disabled = !set.attackQuestion
-    button.querySelector('small').textContent = set.attackQuestion
+    button.disabled = set.size === 5 && !pdfPool.length
+    button.querySelector('small').textContent = !button.disabled
       ? set.size**2+'枚・全'+(set.size**2+1)+'問'
-      : 'セットD 準備中'
+      : '問題集PDFを選択してください'
   }
 }
 get('#question-sets').onchange = syncBoardSize
@@ -250,8 +286,9 @@ for (const button of sizeButtons) {
   button.onclick = () => {
     const setId = get('input[name="question-set"]:checked').value
     const set = questionSets[setId]
-    if (!set.attackQuestion || set.size !== Number(button.dataset.size)) return
+    if (button.disabled || set.size !== Number(button.dataset.size)) return
     state = {...startMatch(set.size),setId}
+    if (set.size === 5) state.deck = drawQuestions(pdfPool)
     resetStep()
     revealing = false
     get('#setup').hidden = true
@@ -324,6 +361,7 @@ async function choose(index) {
 nextQuestion.onclick = () => {
   if (!reviewing) return
   reviewing = false
+  if (state.deck && state.current === null) return startRandom()
   if (state.current === 'attack') {
     chanceBanner.hidden = false
     chanceBanner.focus({preventScroll:true})
@@ -399,7 +437,8 @@ function refreshGenres() {
     if (set.size !== Number(bankSize.value) || (bankSet.value && key !== bankSet.value)) continue
     for (const genre of set.categories.slice(0,Number(bankSize.value))) genres.add(genre.name)
   }
-  if (genres.size) genres.add(specialGenre)
+  if (bankSize.value === '5' && pdfPool.length) genres.add('ランダム出題')
+  if (genres.size && bankSize.value === '4') genres.add(specialGenre)
   const previous = bankGenre.value
   bankGenre.replaceChildren(new Option('全ジャンル',''))
   for (const name of genres) bankGenre.add(new Option(name,name))
@@ -443,6 +482,10 @@ function renderBank() {
   }
   for (const [key,set] of Object.entries(questionSets)) {
     if (set.size !== Number(bankSize.value) || (bankSet.value && key !== bankSet.value)) continue
+    if (size === 5) {
+      pdfPool.forEach((pair,i)=>addRow(key,'ランダム出題',String(i+1),pair))
+      continue
+    }
     const genres = set.categories.slice(0,size)
     for (let level=0;level<size;level++) {
       genres.forEach((genre,column) => {
@@ -454,8 +497,8 @@ function renderBank() {
   }
   get('#bank-count').textContent = rows.length+'問'
   bankList.replaceChildren(...rows)
-  if (!rows.length) bankList.textContent = size === 5 && !questionSets.D.attackQuestion
-    ? 'セットD（5×5）は準備中です'
+  if (!rows.length) bankList.textContent = size === 5 && !pdfPool.length
+    ? 'セットDを選んで問題集PDFを読み込んでください'
     : '該当する問題はありません'
   bankList.scrollTop = 0
 }
@@ -573,6 +616,13 @@ function revealQuestion(question) {
   },500)
 }
 
+function startRandom() {
+  state = selectQuestion(state,state.asked.length)
+  playCue()
+  render()
+}
+get('#start-random').onclick = startRandom
+
 function renderQuiz() {
   const {size,asked,current,used} = state
   const selecting = current === null
@@ -580,20 +630,25 @@ function renderQuiz() {
   const number = asked.length + Number(used) + 1
   get('#progress').textContent = 'セット'+state.setId+'　第'+number+'問 / 全'+(size*size+1)+'問'
   get('#step').textContent = selecting ? '問題を選択' : attack ? 'アタックチャンス' : '問題'
-  get('#menu').hidden = !selecting
+  get('#start-random').hidden = !selecting || !state.deck
+  get('#menu').hidden = !selecting || !!state.deck
+  if (state.deck && selecting) get('#step').textContent = '出題待ち'
   get('#prompt').hidden = selecting
-  get('#back-step').hidden = selecting || attack
+  get('#back-step').hidden = selecting || attack || !!state.deck
   get('#quiz-undo').disabled = !history.length
-  if (selecting) return renderMenu(size,asked)
+  if (selecting) {
+    if (!state.deck) renderMenu(size,asked)
+    return
+  }
   const level = Math.floor(current / size)
   const {categories,attackQuestion} = questionSets[state.setId]
   const genre = categories[current % size]
-  const [question,answer,flag] = attack ? attackQuestion : genre.items[level]
+  const [question,answer,flag] = state.deck ? state.deck[attack ? 25 : current] : attack ? attackQuestion : genre.items[level]
   const flagView = get('#flag')
   flagView.hidden = !flag
   flagView.className = flag ? 'flag '+flag : ''
   flagView.setAttribute('aria-label',flag ? '問題の国旗' : '')
-  get('#category').textContent = attack ? '特別問題' : genre.name+'　'+'★'.repeat(level+1)
+  get('#category').textContent = attack ? '特別問題' : state.deck ? 'ランダム出題' : genre.name+'　'+'★'.repeat(level+1)
   revealQuestion(question)
   get('#solution').hidden = !showSolution
   get('#solution').textContent = showSolution ? '答え　'+answer : ''
@@ -636,6 +691,7 @@ function render() {
   }
   else if (color) heading.textContent = player(color) + ' が取れるパネル'
   else heading.textContent = previewing ? '現在の盤面' : '正解者を選択'
+  nextQuestion.textContent = state.deck ? '次の問題を開始' : '次の問題へ'
   nextQuestion.hidden = !reviewing
   get('#previous').hidden = reviewing || removing || finished
   get('#previous').textContent = previewing ? '出題画面に戻る' : '問題に戻る'
