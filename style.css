@@ -99,7 +99,10 @@ main header #screen {width:100%;order:-1}
 }
 .flip img {
   position:absolute;width:calc(100% * var(--size));height:calc(100% * var(--size));
-  object-fit:cover;
+  object-fit:contain;
+}
+@media (prefers-reduced-motion:no-preference) {
+  #board.zoom-start .flip img {object-fit:cover;transform:translate(43.2%,43.2%) scale(2.2)}
 }
 @keyframes turn-panel {
   from {transform:perspective(32rem) rotateY(0deg)}
