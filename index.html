@@ -109,7 +109,7 @@ main header #screen {width:100%;order:-1}
   object-fit:contain;
 }
 @media (prefers-reduced-motion:no-preference) {
-  :is(#board,#sim-board).zoom-start .flip img {object-fit:cover;transform:translate(43.2%,43.2%) scale(2.2)}
+  :is(#board,#sim-board).zoom-start .flip img {object-fit:cover;transform:translate(57.6%,57.6%) scale(2.6)}
 }
 @keyframes turn-panel {
   from {transform:perspective(32rem) rotateY(0deg)}
@@ -990,7 +990,7 @@ function startImageTour(board,ready) {
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     // 縦長・横長の写真も拡大中は盤面の端まで埋める。
     const ratio = first.naturalWidth / first.naturalHeight
-    const zoom = Math.max(ratio,1/ratio)*2.2
+    const zoom = Math.max(ratio,1/ratio)*2.6
     const x = 36*(Math.min(1,ratio)*zoom-1)
     const y = 36*(Math.min(1,1/ratio)*zoom-1)
     imageTour = [
