@@ -2,27 +2,30 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {questionSets} from './questions.mjs'
 
-test('セットA・B・Cの通常問題と専用問題の計78問に重複や空欄がない',()=>{
-  assert.deepEqual(Object.keys(questionSets),['A','B','C'])
-  assert.deepEqual(questionSets.C.categories.map(c=>c.name),['国旗','ポケモン','ドラゴンボール','都道府県','ミックス'])
+test('セットA・B・Cの通常問題と専用問題の計51問に重複や空欄がない',()=>{
+  assert.deepEqual(Object.keys(questionSets),['A','B','C','D'])
+  assert.deepEqual(questionSets.C.categories.map(c=>c.name),['国旗','ポケモン','ドラゴンボール','都道府県'])
   const prompts = new Set()
-  for (const {categories,attackQuestion} of Object.values(questionSets)) {
-    assert.equal(categories.length,5)
+  assert.deepEqual(questionSets.D,{size:5,categories:[],attackQuestion:null})
+  for (const key of ['A','B','C']) {
+    const {size,categories,attackQuestion} = questionSets[key]
+    assert.equal(size,4)
+    assert.equal(categories.length,4)
     for (const category of categories) {
       assert.ok(category.name.trim())
-      assert.equal(category.items.length,5)
+      assert.equal(category.items.length,4)
     }
     for (const [prompt,answer] of [...categories.flatMap(c => c.items),attackQuestion]) {
       assert.ok(prompt.trim() && answer.trim())
       prompts.add(prompt)
     }
   }
-  assert.equal(prompts.size,78)
+  assert.equal(prompts.size,51)
 })
 
 test('セットCの国旗は各レベルで別の旗を使う',()=>{
   const flags = questionSets.C.categories[0].items.map(item => item[2])
-  assert.deepEqual(flags,['japan','france','germany','sweden','belgium'])
+  assert.deepEqual(flags,['japan','france','germany','sweden'])
 })
 import {start, moves, play, winners, startMatch, selectQuestion, applyPanel} from './game.mjs'
 
