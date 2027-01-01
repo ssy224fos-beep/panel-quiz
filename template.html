@@ -19,6 +19,7 @@
       <label><input type="radio" name="question-set" value="A" checked>セットA</label>
       <label><input type="radio" name="question-set" value="B">セットB</label>
       <label><input type="radio" name="question-set" value="C">セットC</label>
+      <label><input type="radio" name="question-set" value="D">セットD</label>
     </div>
   </fieldset>
   <fieldset>
@@ -33,12 +34,12 @@
   </div>
   <small id="picture-status" role="status">サンプルを使用</small>
   <div class="start-row">
-    <p>盤面のサイズを選んでください</p>
+    <p>A〜C は4×4、D は5×5専用です</p>
     <button id="open-bank" aria-haspopup="dialog">管理者用・問題一覧</button>
   </div>
   <div class="sizes">
     <button data-size="4">4×4<small>16枚・全17問</small></button>
-    <button data-size="5">5×5<small>25枚・全26問</small></button>
+    <button data-size="5" hidden disabled>5×5<small>セットD 準備中</small></button>
   </div>
 </section>
 <dialog id="bank" aria-labelledby="bank-title">
