@@ -114,9 +114,38 @@ async function afterFlips(lastCard,done) {
   done()
 }
 
+let imageTour
+function startImageTour() {
+  const images = board.querySelectorAll('.flip img')
+  const first = images[0]
+  if (!first) return
+  if (!first.naturalWidth) {
+    first.onload = () => {
+      if (board.contains(first)) startImageTour()
+    }
+    return
+  }
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // 縦長・横長の写真も拡大中は盤面の端まで埋める。
+    const ratio = first.naturalWidth / first.naturalHeight
+    const zoom = Math.max(ratio,1/ratio)*2.2
+    const x = 36*(Math.min(1,ratio)*zoom-1)
+    const y = 36*(Math.min(1,1/ratio)*zoom-1)
+    imageTour = [
+      {transform:`translate(${x}%,${y}%) scale(${zoom})`,offset:0},
+      {transform:`translate(${-x}%,${-y}%) scale(${zoom})`,offset:.72,easing:'ease-in-out'},
+      {transform:'translate(0%,0%) scale(1)',offset:1}
+    ]
+    for (const image of images) image.animate(imageTour,12000)
+  }
+  board.classList.remove('zoom-start')
+  answerButton.hidden = false
+}
+
 answerButton.onclick = () => {
   if (!revealing || answerButton.hidden) return
   answerButton.hidden = true
+  const motion = board.querySelector('.flip img')?.getAnimations()[0]
   flipPanels(() => true,() => {
     const image = document.createElement('img')
     image.src = questionImage
@@ -126,6 +155,13 @@ answerButton.onclick = () => {
     get('#phase').textContent = '正解発表'
     get('main h2').textContent = '正解はこちら！'
   })
+  if (motion && motion.currentTime !== null) {
+    for (const image of board.querySelectorAll('.flip img')) {
+      if (!image.getAnimations().length) {
+        image.animate(imageTour,12000).currentTime = motion.currentTime
+      }
+    }
+  }
 }
 
 function flipPanels(include,done) {
@@ -706,6 +742,7 @@ function render() {
 
   board.style.setProperty('--size',size)
   board.replaceChildren()
+  board.classList.toggle('zoom-start',revealing)
   state.board.forEach((owner,i) => {
     const tile = document.createElement('button')
     tile.className = styles[owner]
@@ -719,7 +756,7 @@ function render() {
     board.append(tile)
   })
   if (revealing) {
-    flipPanels(owner => leaders.includes(owner),() => { answerButton.hidden = false })
+    flipPanels(owner => leaders.includes(owner),startImageTour)
   }
 
   teams.replaceChildren()
