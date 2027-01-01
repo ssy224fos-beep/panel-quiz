@@ -457,7 +457,7 @@ bankSet.onchange = bankSize.onchange = refreshGenres
 bankGenre.onchange = bankSearch.oninput = renderBank
 get('#open-bank').onclick = () => {
   bankSet.value = bankGenre.value = bankSearch.value = ''
-  bankSize.value = '5'
+  bankSize.value = '4'
   toggleAnswers(false)
   refreshGenres()
   bank.showModal()
