@@ -438,8 +438,8 @@ button:enabled:active {transform:scale(.97)}
   <div class="filters">
     <select id="bank-set" aria-label="問題セット"><option value="">全セット</option></select>
     <select id="bank-size" aria-label="盤面サイズ">
-      <option value="5">5×5（全問）</option>
       <option value="4">4×4</option>
+      <option value="5">5×5（全問）</option>
     </select>
     <select id="bank-genre" aria-label="ジャンル"></select>
     <input type="search" id="bank-search" aria-label="問題文を検索" placeholder="問題文を検索">
@@ -1230,7 +1230,7 @@ bankSet.onchange = bankSize.onchange = refreshGenres
 bankGenre.onchange = bankSearch.oninput = renderBank
 get('#open-bank').onclick = () => {
   bankSet.value = bankGenre.value = bankSearch.value = ''
-  bankSize.value = '5'
+  bankSize.value = '4'
   toggleAnswers(false)
   refreshGenres()
   bank.showModal()
