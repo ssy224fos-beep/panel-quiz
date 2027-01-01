@@ -1414,13 +1414,14 @@ get('#stop').onclick = () => {
 }
 get('#resume').onclick = () => {
   paused = false
+  showSolution = false
   render()
 }
 
 function updateControls(typing) {
   get('#stop').hidden = !typing
   get('#resume').hidden = !paused
-  get('#show-solution').hidden = typing || paused
+  get('#show-solution').hidden = typing || (paused && state.size !== 5)
   get('.judgement').hidden = typing
   for (const [id,mark,label] of [['#correct','○','正解'],['#incorrect','×','不正解']]) {
     const button = get(id)
