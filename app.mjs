@@ -128,7 +128,7 @@ function startImageTour(board,ready) {
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     // 縦長・横長の写真も拡大中は盤面の端まで埋める。
     const ratio = first.naturalWidth / first.naturalHeight
-    const zoom = Math.max(ratio,1/ratio)*2.2
+    const zoom = Math.max(ratio,1/ratio)*2.6
     const x = 36*(Math.min(1,ratio)*zoom-1)
     const y = 36*(Math.min(1,1/ratio)*zoom-1)
     imageTour = [
