@@ -79,11 +79,11 @@ main header #screen {width:100%;order:-1}
 #answer:not([hidden]) + #final {
   background:#26395e;color:white;font-size:.95rem;
 }
-#board .answer-image {
+:is(#board,#sim-board) .answer-image {
   grid-area:1 / 1 / -1 / -1;
   width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;
 }
-#board .flip {
+:is(#board,#sim-board) .flip {
   position:relative;transform-style:preserve-3d;
   animation:turn-panel .75s ease-in-out forwards;
 }
@@ -102,14 +102,14 @@ main header #screen {width:100%;order:-1}
   object-fit:contain;
 }
 @media (prefers-reduced-motion:no-preference) {
-  #board.zoom-start .flip img {object-fit:cover;transform:translate(43.2%,43.2%) scale(2.2)}
+  :is(#board,#sim-board).zoom-start .flip img {object-fit:cover;transform:translate(43.2%,43.2%) scale(2.2)}
 }
 @keyframes turn-panel {
   from {transform:perspective(32rem) rotateY(0deg)}
   to {transform:perspective(32rem) rotateY(180deg)}
 }
 @media (prefers-reduced-motion:reduce) {
-  #board .flip {animation:none;transform:rotateY(180deg)}
+  :is(#board,#sim-board) .flip {animation:none;transform:rotateY(180deg)}
 }
 h1 {font-size:3rem;margin:0}
 #setup h1 img {
@@ -157,7 +157,7 @@ h1 {font-size:3rem;margin:0}
 .sizes button:first-child {background:var(--gold);color:var(--ink)}
 .sizes small {display:block;margin-top:.35rem}
 main {gap:1.55rem}
-#board {
+:is(#board,#sim-board) {
   width:35rem;
   aspect-ratio:1;
   display:grid;
@@ -165,7 +165,7 @@ main {gap:1.55rem}
   grid-template-rows:repeat(var(--size),1fr);
   gap:.42rem;
 }
-#board button {
+:is(#board,#sim-board) button {
   padding:0;
   font:900 2.85rem Arial,sans-serif;
   background:linear-gradient(#374a70,#243657);
@@ -175,8 +175,8 @@ main {gap:1.55rem}
 .green {background:#00844c!important}
 .white {background:#f3f6ff!important;color:var(--ink)}
 .blue {background:#1959dd!important}
-#board .available {background:var(--gold);color:var(--ink)}
-#board .target {
+:is(#board,#sim-board) .available {background:var(--gold);color:var(--ink)}
+:is(#board,#sim-board) .target {
   outline:.27rem solid var(--gold);
   outline-offset:-.27rem;
   box-shadow:0 0 .5rem #ffd638aa;
@@ -394,3 +394,11 @@ button:enabled:active {transform:scale(.97)}
 #pdf-settings input {max-width:100%;font-size:1rem}
 #pdf-status {display:block;margin:.4rem}
 #start-random {margin:auto;background:var(--gold);color:var(--ink);font-size:2rem;padding:1rem 2rem}
+
+#bank header {flex-wrap:wrap;gap:.5em}
+#simulation {width:min(96vw,50rem);padding:1rem}
+#simulation header,#simulation footer {display:flex;align-items:center;justify-content:center;gap:.65rem;flex-wrap:wrap}
+#simulation :is(button,select) {font-size:1rem;min-height:44px;padding:.55rem .85rem}
+#simulation #sim-board {width:min(85vw,calc(93dvh - 13rem),35rem);margin:1rem auto}
+#simulation #sim-board button {font-size:clamp(1rem,4vh,2.3rem);padding:0;min-height:0}
+#sim-answer {background:var(--gold);color:var(--ink)}
