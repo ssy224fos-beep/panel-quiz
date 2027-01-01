@@ -50,6 +50,7 @@
   <header>
     <h2 id="bank-title">問題一覧</h2>
     <span id="bank-count" role="status"></span>
+    <button id="simulate">最終問題を試す</button>
     <button id="close-bank" autofocus>閉じる</button>
   </header>
   <div class="filters">
@@ -63,6 +64,21 @@
     <button id="bank-answers" aria-pressed="false">答えを一括表示</button>
   </div>
   <div id="bank-list"></div>
+</dialog>
+<dialog id="simulation" aria-label="最終問題のシミュレーション">
+  <header>
+    <b>最終問題・7枚オープン</b>
+    <select id="sim-size" aria-label="練習用の盤面サイズ">
+      <option value="4">4×4</option>
+      <option value="5">5×5</option>
+    </select>
+    <button id="sim-close">問題一覧に戻る</button>
+  </header>
+  <div id="sim-board" aria-label="練習用パネル"></div>
+  <footer>
+    <button id="sim-again">場所を変えて再生</button>
+    <button id="sim-answer" disabled>正解発表</button>
+  </footer>
 </dialog>
 <section id="quiz" hidden>
   <header>
