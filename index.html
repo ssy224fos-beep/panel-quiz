@@ -59,7 +59,7 @@ main header #screen {width:100%;order:-1}
   #quiz header #screen {font-size:1rem}
 }
 #question-sets {margin:1rem auto}
-#question-sets div {display:flex;gap:.6rem}
+#question-sets div {display:flex;flex-wrap:wrap;gap:.6rem}
 #question-sets label {white-space:nowrap}
 #question-sets label input {flex-shrink:0}
 #question-sets label {
@@ -156,7 +156,7 @@ h1 {font-size:3rem;margin:0}
   .start-row {flex-wrap:wrap;justify-content:center}
 }
 .sizes,main,header,footer,#teams button {display:flex;align-items:center;justify-content:space-between}
-.sizes {gap:1rem}
+.sizes {gap:1rem;justify-content:center}
 .sizes button {font-size:2.6rem;padding:1rem 2.4rem;background:#234db2}
 .sizes button:first-child {background:var(--gold);color:var(--ink)}
 .sizes small {display:block;margin-top:.35rem}
@@ -407,6 +407,7 @@ button:enabled:active {transform:scale(.97)}
       <label><input type="radio" name="question-set" value="A" checked>セットA</label>
       <label><input type="radio" name="question-set" value="B">セットB</label>
       <label><input type="radio" name="question-set" value="C">セットC</label>
+      <label><input type="radio" name="question-set" value="D">セットD</label>
     </div>
   </fieldset>
   <fieldset>
@@ -421,12 +422,12 @@ button:enabled:active {transform:scale(.97)}
   </div>
   <small id="picture-status" role="status">サンプルを使用</small>
   <div class="start-row">
-    <p>盤面のサイズを選んでください</p>
+    <p>A〜C は4×4、D は5×5専用です</p>
     <button id="open-bank" aria-haspopup="dialog">管理者用・問題一覧</button>
   </div>
   <div class="sizes">
     <button data-size="4">4×4<small>16枚・全17問</small></button>
-    <button data-size="5">5×5<small>25枚・全26問</small></button>
+    <button data-size="5" hidden disabled>5×5<small>セットD 準備中</small></button>
   </div>
 </section>
 <dialog id="bank" aria-labelledby="bank-title">
@@ -756,19 +757,27 @@ const setC = [
   ]}
 ]
 
+function fourByFour(categories) {
+  return categories.slice(0,4).map(({name,items})=>({name,items:items.slice(0,4)}))
+}
+
 const questionSets = {
   A: {
-    categories:setA,
+    size:4,
+    categories:fourByFour(setA),
     attackQuestion:['時計が3時ちょうどを指しています。長針と短針が作る小さいほうの角度は何度でしょう？','90度']
   },
   B: {
-    categories:setB,
+    size:4,
+    categories:fourByFour(setB),
     attackQuestion:['一列に並んだ人の中で、あなたは前から5番目、後ろからも5番目です。全部で何人でしょう？','9人']
   },
   C: {
-    categories:setC,
+    size:4,
+    categories:fourByFour(setC),
     attackQuestion:['毎年1月、みんなが本殿（ほんでん）まで走って「福男（ふくおとこ）」を決める神社です。兵庫県西宮市（にしのみやし）にあって、市と同じ名前の神社はどこでしょう？','西宮神社（にしのみやじんじゃ）']
-  }
+  },
+  D: {size:5, categories:[], attackQuestion:null}
 }
 
 
@@ -1006,10 +1015,25 @@ function celebrate() {
   victory.showModal()
 }
 
-for (const button of document.querySelectorAll('[data-size]')) {
+const sizeButtons = document.querySelectorAll('[data-size]')
+function syncBoardSize() {
+  const set = questionSets[get('input[name="question-set"]:checked').value]
+  for (const button of sizeButtons) {
+    button.hidden = Number(button.dataset.size) !== set.size
+    button.disabled = !set.attackQuestion
+    button.querySelector('small').textContent = set.attackQuestion
+      ? set.size**2+'枚・全'+(set.size**2+1)+'問'
+      : 'セットD 準備中'
+  }
+}
+get('#question-sets').onchange = syncBoardSize
+syncBoardSize()
+for (const button of sizeButtons) {
   button.onclick = () => {
     const setId = get('input[name="question-set"]:checked').value
-    state = {...startMatch(Number(button.dataset.size)),setId}
+    const set = questionSets[setId]
+    if (!set.attackQuestion || set.size !== Number(button.dataset.size)) return
+    state = {...startMatch(set.size),setId}
     resetStep()
     revealing = false
     get('#setup').hidden = true
@@ -1154,10 +1178,10 @@ for (const key of Object.keys(questionSets)) bankSet.add(new Option('セット'+
 function refreshGenres() {
   const genres = new Set()
   for (const [key,set] of Object.entries(questionSets)) {
-    if (bankSet.value && key !== bankSet.value) continue
+    if (set.size !== Number(bankSize.value) || (bankSet.value && key !== bankSet.value)) continue
     for (const genre of set.categories.slice(0,Number(bankSize.value))) genres.add(genre.name)
   }
-  genres.add(specialGenre)
+  if (genres.size) genres.add(specialGenre)
   const previous = bankGenre.value
   bankGenre.replaceChildren(new Option('全ジャンル',''))
   for (const name of genres) bankGenre.add(new Option(name,name))
@@ -1200,7 +1224,7 @@ function renderBank() {
     rows.push(row)
   }
   for (const [key,set] of Object.entries(questionSets)) {
-    if (bankSet.value && key !== bankSet.value) continue
+    if (set.size !== Number(bankSize.value) || (bankSet.value && key !== bankSet.value)) continue
     const genres = set.categories.slice(0,size)
     for (let level=0;level<size;level++) {
       genres.forEach((genre,column) => {
@@ -1208,11 +1232,13 @@ function renderBank() {
         addRow(key,genre.name,id+'番　レベル'+(level+1),genre.items[level])
       })
     }
-    addRow(key,specialGenre,'専用',set.attackQuestion)
+    if (set.attackQuestion) addRow(key,specialGenre,'専用',set.attackQuestion)
   }
   get('#bank-count').textContent = rows.length+'問'
   bankList.replaceChildren(...rows)
-  if (!rows.length) bankList.textContent = '該当する問題はありません'
+  if (!rows.length) bankList.textContent = size === 5 && !questionSets.D.attackQuestion
+    ? 'セットD（5×5）は準備中です'
+    : '該当する問題はありません'
   bankList.scrollTop = 0
 }
 
@@ -1226,7 +1252,14 @@ bankAnswers.onclick = () => {
   renderBank()
   bankList.scrollTop = y
 }
-bankSet.onchange = bankSize.onchange = refreshGenres
+bankSet.onchange = () => {
+  if (bankSet.value) bankSize.value = String(questionSets[bankSet.value].size)
+  refreshGenres()
+}
+bankSize.onchange = () => {
+  if (bankSet.value && questionSets[bankSet.value].size !== Number(bankSize.value)) bankSet.value = ''
+  refreshGenres()
+}
 bankGenre.onchange = bankSearch.oninput = renderBank
 get('#open-bank').onclick = () => {
   bankSet.value = bankGenre.value = bankSearch.value = ''
