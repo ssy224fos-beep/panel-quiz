@@ -52,7 +52,7 @@ main header #screen {width:100%;order:-1}
   #quiz header #screen {font-size:1rem}
 }
 #question-sets {margin:1rem auto}
-#question-sets div {display:flex;gap:.6rem}
+#question-sets div {display:flex;flex-wrap:wrap;gap:.6rem}
 #question-sets label {white-space:nowrap}
 #question-sets label input {flex-shrink:0}
 #question-sets label {
@@ -149,7 +149,7 @@ h1 {font-size:3rem;margin:0}
   .start-row {flex-wrap:wrap;justify-content:center}
 }
 .sizes,main,header,footer,#teams button {display:flex;align-items:center;justify-content:space-between}
-.sizes {gap:1rem}
+.sizes {gap:1rem;justify-content:center}
 .sizes button {font-size:2.6rem;padding:1rem 2.4rem;background:#234db2}
 .sizes button:first-child {background:var(--gold);color:var(--ink)}
 .sizes small {display:block;margin-top:.35rem}
