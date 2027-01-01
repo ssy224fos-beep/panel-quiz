@@ -233,10 +233,25 @@ function celebrate() {
   victory.showModal()
 }
 
-for (const button of document.querySelectorAll('[data-size]')) {
+const sizeButtons = document.querySelectorAll('[data-size]')
+function syncBoardSize() {
+  const set = questionSets[get('input[name="question-set"]:checked').value]
+  for (const button of sizeButtons) {
+    button.hidden = Number(button.dataset.size) !== set.size
+    button.disabled = !set.attackQuestion
+    button.querySelector('small').textContent = set.attackQuestion
+      ? set.size**2+'枚・全'+(set.size**2+1)+'問'
+      : 'セットD 準備中'
+  }
+}
+get('#question-sets').onchange = syncBoardSize
+syncBoardSize()
+for (const button of sizeButtons) {
   button.onclick = () => {
     const setId = get('input[name="question-set"]:checked').value
-    state = {...startMatch(Number(button.dataset.size)),setId}
+    const set = questionSets[setId]
+    if (!set.attackQuestion || set.size !== Number(button.dataset.size)) return
+    state = {...startMatch(set.size),setId}
     resetStep()
     revealing = false
     get('#setup').hidden = true
@@ -381,10 +396,10 @@ for (const key of Object.keys(questionSets)) bankSet.add(new Option('セット'+
 function refreshGenres() {
   const genres = new Set()
   for (const [key,set] of Object.entries(questionSets)) {
-    if (bankSet.value && key !== bankSet.value) continue
+    if (set.size !== Number(bankSize.value) || (bankSet.value && key !== bankSet.value)) continue
     for (const genre of set.categories.slice(0,Number(bankSize.value))) genres.add(genre.name)
   }
-  genres.add(specialGenre)
+  if (genres.size) genres.add(specialGenre)
   const previous = bankGenre.value
   bankGenre.replaceChildren(new Option('全ジャンル',''))
   for (const name of genres) bankGenre.add(new Option(name,name))
@@ -427,7 +442,7 @@ function renderBank() {
     rows.push(row)
   }
   for (const [key,set] of Object.entries(questionSets)) {
-    if (bankSet.value && key !== bankSet.value) continue
+    if (set.size !== Number(bankSize.value) || (bankSet.value && key !== bankSet.value)) continue
     const genres = set.categories.slice(0,size)
     for (let level=0;level<size;level++) {
       genres.forEach((genre,column) => {
@@ -435,11 +450,13 @@ function renderBank() {
         addRow(key,genre.name,id+'番　レベル'+(level+1),genre.items[level])
       })
     }
-    addRow(key,specialGenre,'専用',set.attackQuestion)
+    if (set.attackQuestion) addRow(key,specialGenre,'専用',set.attackQuestion)
   }
   get('#bank-count').textContent = rows.length+'問'
   bankList.replaceChildren(...rows)
-  if (!rows.length) bankList.textContent = '該当する問題はありません'
+  if (!rows.length) bankList.textContent = size === 5 && !questionSets.D.attackQuestion
+    ? 'セットD（5×5）は準備中です'
+    : '該当する問題はありません'
   bankList.scrollTop = 0
 }
 
@@ -453,7 +470,14 @@ bankAnswers.onclick = () => {
   renderBank()
   bankList.scrollTop = y
 }
-bankSet.onchange = bankSize.onchange = refreshGenres
+bankSet.onchange = () => {
+  if (bankSet.value) bankSize.value = String(questionSets[bankSet.value].size)
+  refreshGenres()
+}
+bankSize.onchange = () => {
+  if (bankSet.value && questionSets[bankSet.value].size !== Number(bankSize.value)) bankSet.value = ''
+  refreshGenres()
+}
 bankGenre.onchange = bankSearch.oninput = renderBank
 get('#open-bank').onclick = () => {
   bankSet.value = bankGenre.value = bankSearch.value = ''
