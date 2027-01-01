@@ -136,3 +136,46 @@ export const questionSets = {
   },
   D: {size:5, categories:[], attackQuestion:null}
 }
+
+// 問題集の左列は番号と問題、右列は答え。小さなルビと解説は除く。
+export function parseQuizPage(items) {
+  const lines = new Map()
+  for (const {str,transform} of items) {
+    const [font,,,,x,y] = transform
+    if (font < 7 || y < 40 || !str.trim()) continue
+    const row = Math.round(y)
+    if (!lines.has(row)) lines.set(row,['','',''])
+    const column = x < 65 ? 0 : x < 370 ? 1 : 2
+    lines.get(row)[column] += str.trim()
+  }
+  const pairs = []
+  let question = ''
+  let answer = ''
+  function finish() {
+    const solution = answer.split('【')[0].trim()
+    if (solution && question.length > 6 && /[？?]$/.test(question)) pairs.push([question,solution])
+  }
+  for (const [, [number,left,right]] of [...lines].sort((a,b)=>b[0]-a[0])) {
+    if (/^[0-9]+[.．]$/.test(number)) {
+      finish()
+      question = ''
+      answer = right
+    } else {
+      if (!answer) continue
+      answer += right
+    }
+    if (!/[？?]$/.test(question)) question += left
+  }
+  finish()
+  return pairs
+}
+
+export function drawQuestions(pool) {
+  if (pool.length < 26) throw new Error('26問以上必要です')
+  const cards = [...pool]
+  for (let i=0;i<26;i++) {
+    const j = i + Math.floor(Math.random()*(cards.length-i))
+    ;[cards[i],cards[j]] = [cards[j],cards[i]]
+  }
+  return cards.slice(0,26)
+}
