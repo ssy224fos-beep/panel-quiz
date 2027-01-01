@@ -114,17 +114,25 @@ const setC = [
   ]}
 ]
 
+function fourByFour(categories) {
+  return categories.slice(0,4).map(({name,items})=>({name,items:items.slice(0,4)}))
+}
+
 export const questionSets = {
   A: {
-    categories:setA,
+    size:4,
+    categories:fourByFour(setA),
     attackQuestion:['時計が3時ちょうどを指しています。長針と短針が作る小さいほうの角度は何度でしょう？','90度']
   },
   B: {
-    categories:setB,
+    size:4,
+    categories:fourByFour(setB),
     attackQuestion:['一列に並んだ人の中で、あなたは前から5番目、後ろからも5番目です。全部で何人でしょう？','9人']
   },
   C: {
-    categories:setC,
+    size:4,
+    categories:fourByFour(setC),
     attackQuestion:['毎年1月、みんなが本殿（ほんでん）まで走って「福男（ふくおとこ）」を決める神社です。兵庫県西宮市（にしのみやし）にあって、市と同じ名前の神社はどこでしょう？','西宮神社（にしのみやじんじゃ）']
-  }
+  },
+  D: {size:5, categories:[], attackQuestion:null}
 }
