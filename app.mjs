@@ -75,14 +75,15 @@ get('#sample').onclick = () => {
   get('#sample').hidden = true
   pictureStatus.textContent = 'サンプルを使用'
 }
-picker.onchange = async () => {
+get('#sim-change').onclick = () => get('#sim-picture').click()
+picker.onchange = get('#sim-picture').onchange = async ({target:picker}) => {
   const file = picker.files[0]
   if (!file) return
   picker.value = ''
   const url = URL.createObjectURL(file)
   const preview = new Image()
   preview.src = url
-  const controls = document.querySelectorAll('#setup button')
+  const controls = document.querySelectorAll('#setup button, #sim-change')
   for (const button of controls) button.disabled = true
   try {
     await preview.decode()
@@ -90,9 +91,11 @@ picker.onchange = async () => {
     questionImage = url
     get('#sample').hidden = false
     pictureStatus.textContent = '選択した画像を使用'
+    if (simulation.open) simulateFinal()
   } catch {
     URL.revokeObjectURL(url)
     pictureStatus.textContent = '読み込めませんでした。元の画像を使用します'
+    if (simulation.open) alert(pictureStatus.textContent)
   } finally {
     for (const button of controls) button.disabled = false
   }
@@ -128,7 +131,7 @@ function startImageTour(board,ready) {
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     // 縦長・横長の写真も拡大中は盤面の端まで埋める。
     const ratio = first.naturalWidth / first.naturalHeight
-    const zoom = Math.max(ratio,1/ratio)*2.6
+    const zoom = Math.max(ratio,1/ratio)*3.2
     const x = 36*(Math.min(1,ratio)*zoom-1)
     const y = 36*(Math.min(1,1/ratio)*zoom-1)
     imageTour = [
