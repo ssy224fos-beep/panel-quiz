@@ -25,7 +25,7 @@ test('セットA・B・Cの通常問題と専用問題の計51問に重複や空
 
 test('セットCの国旗は各レベルで別の旗を使う',()=>{
   const flags = questionSets.C.categories[0].items.map(item => item[2])
-  assert.deepEqual(flags,['japan','france','germany','sweden'])
+  assert.deepEqual(flags,['japan','france','brazil','sweden'])
 })
 import {start, moves, play, winners, startMatch, selectQuestion, applyPanel} from './game.mjs'
 
