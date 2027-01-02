@@ -32,17 +32,48 @@ document.addEventListener('webkitfullscreenchange',syncScreen)
 const cue = get('#question-sound')
 const retrySound = get('#sound-retry')
 let activeSound
+let audioContext
+let cueBuffer
+let cueSource
+let soundRequest = 0
+
+// タップ時に再生を許可し、時間差で始まる特別問題にも同じ音源を使う。
+function prepareCue() {
+  try {
+    if (!audioContext || audioContext.state === 'closed') {
+      audioContext = new AudioContext()
+      const bytes = Uint8Array.from(atob(cue.src.split(',')[1]),ch=>ch.charCodeAt(0))
+      audioContext.decodeAudioData(bytes.buffer,buffer=>{ cueBuffer = buffer },()=>{})
+    }
+    if (audioContext.state !== 'running') audioContext.resume().catch(()=>{})
+  } catch {
+    // Web Audio 非対応時は既存の audio 要素で再生する。
+  }
+}
 async function playCue(sound = cue) {
   retrySound.hidden = true
+  const request = ++soundRequest
+  cueSource?.stop()
+  cueSource = null
   if (activeSound) activeSound.pause()
   activeSound = sound
   retrySound.textContent = sound === cue ? '出題音を再生できません。タップで再試行' : '判定音を再生できません。タップで再試行'
   try {
+    if (sound === cue) {
+      prepareCue()
+      if (cueBuffer && audioContext.state === 'running') {
+        cueSource = audioContext.createBufferSource()
+        cueSource.buffer = cueBuffer
+        cueSource.connect(audioContext.destination)
+        cueSource.start()
+        return
+      }
+    }
     if (sound.error) sound.load()
     sound.currentTime = 0
     await sound.play()
   } catch (error) {
-    if (activeSound === sound && error.name !== 'AbortError') retrySound.hidden = false
+    if (request === soundRequest) retrySound.hidden = false
   }
 }
 get('#try-sound').onclick = () => playCue()
@@ -381,6 +412,7 @@ for (const button of sizeButtons) {
     const setId = get('input[name="question-set"]:checked').value
     const set = questionSets[setId]
     if (button.disabled || set.size !== Number(button.dataset.size)) return
+    prepareCue()
     state = {...startMatch(set.size),setId}
     if (set.size === 5) state.deck = drawQuestions(pdfPool)
     resetStep()
@@ -457,6 +489,7 @@ nextQuestion.onclick = () => {
   reviewing = false
   if (state.deck && state.current === null) return startRandom()
   if (state.current === 'attack') {
+    prepareCue()
     chanceBanner.hidden = false
     chanceBanner.focus({preventScroll:true})
     timer = setTimeout(dismissChance,3200)
@@ -710,7 +743,10 @@ const flagWipes = [
   // 同じ頂点数のまま対角線を左上から右下へ動かす。
   ['polygon(0 0,0 0,0 0,0 0,0 0)',
    'polygon(0 0,100% 0,100% 0,0 100%,0 100%)',
-   'polygon(0 0,100% 0,100% 100%,100% 100%,0 100%)']
+   'polygon(0 0,100% 0,100% 100%,100% 100%,0 100%)'],
+  ['polygon(100% 100%,100% 100%,100% 100%,100% 100%,100% 100%)',
+   'polygon(100% 100%,0 100%,0 100%,100% 0,100% 0)',
+   'polygon(100% 100%,0 100%,0 0,0 0,100% 0)']
 ]
 
 function revealQuestion(question,slidingFlag,wipe) {
@@ -789,7 +825,6 @@ function renderQuiz() {
 function render() {
   stopFinalMusic()
   clearInterval(questionTimer)
-  retrySound.hidden = true
   const readOnly = previewing || reviewing
   const quiz = !readOnly && !choosingPlayer && !state.color && state.phase === 'take'
   get('#quiz').hidden = !quiz
