@@ -105,6 +105,7 @@ finalButton.onclick = () => {
   if (state.phase !== 'end') return
   revealing = !revealing
   render()
+  if (revealing) prepareFinalMusic()
 }
 
 // 盤面を作り直した場合は、古い演出の完了通知を無視する。
@@ -115,6 +116,40 @@ async function afterFlips(board,lastCard,done) {
     if (!board.contains(lastCard)) return
   }
   done()
+}
+
+const finalMusic = get('#final-bgm')
+let tourDuration = 19270
+const musicRetry = get('#play-music')
+const simMusicRetry = get('#sim-music')
+let musicRun = 0
+function prepareFinalMusic() {
+  // iOS Safariでもパネル演出の前にタップ操作内で音源を有効にする。
+  finalMusic.play().catch(()=>{})
+  finalMusic.pause()
+}
+function stopFinalMusic() {
+  musicRun++
+  musicRetry.hidden = simMusicRetry.hidden = true
+  finalMusic.pause()
+  finalMusic.currentTime = 0
+}
+function startFinalMusic() {
+  stopFinalMusic()
+  if (Number.isFinite(finalMusic.duration) && finalMusic.duration > 0) {
+    tourDuration = finalMusic.duration * 1000
+  }
+  const run = musicRun
+  const retry = simulation.open ? simMusicRetry : musicRetry
+  finalMusic.play().catch(error=>{
+    if (run !== musicRun || error.name === 'AbortError') return
+    retry.hidden = false
+    retry.textContent = finalMusic.error ? 'BGM読込失敗・再試行' : 'BGMを再生'
+  })
+}
+musicRetry.onclick = simMusicRetry.onclick = () => {
+  if (finalMusic.error) finalMusic.load()
+  startFinalMusic()
 }
 
 let imageTour
@@ -128,6 +163,7 @@ function startImageTour(board,ready) {
     }
     return
   }
+  startFinalMusic()
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     // 縦長・横長の写真も拡大中は盤面の端まで埋める。
     const ratio = first.naturalWidth / first.naturalHeight
@@ -139,7 +175,7 @@ function startImageTour(board,ready) {
       {transform:`translate(${-x}%,${-y}%) scale(${zoom})`,offset:.72,easing:'ease-in-out'},
       {transform:'translate(0%,0%) scale(1)',offset:1}
     ]
-    for (const image of images) image.animate(imageTour,12000)
+    for (const image of images) image.animate(imageTour,tourDuration)
   }
   board.classList.remove('zoom-start')
   ready()
@@ -168,6 +204,7 @@ answerButton.onclick = () => {
 }
 
 function showFullImage(board,size,done) {
+  stopFinalMusic()
   const motion = board.querySelector('.flip img')?.getAnimations()[0]
   flipPanels(board,size,() => true,() => {
     const image = document.createElement('img')
@@ -180,7 +217,7 @@ function showFullImage(board,size,done) {
   if (motion && motion.currentTime !== null) {
     for (const image of board.querySelectorAll('.flip img')) {
       if (!image.getAnimations().length) {
-        image.animate(imageTour,12000).currentTime = motion.currentTime
+        image.animate(imageTour,tourDuration).currentTime = motion.currentTime
       }
     }
   }
@@ -724,6 +761,7 @@ function renderQuiz() {
 }
 
 function render() {
+  stopFinalMusic()
   clearInterval(questionTimer)
   retrySound.hidden = true
   const readOnly = previewing || reviewing
@@ -815,6 +853,8 @@ const simCaption = get('#sim-caption')
 const simJudge = get('#sim-judge')
 setupFinalJudge(simJudge,simBoard)
 function simulateFinal() {
+  stopFinalMusic()
+  prepareFinalMusic()
   const size = Number(simSize.value)
   const locationQuiz = size === 4 && (bankSet.value || get('input[name="question-set"]:checked').value) === 'C'
   simCaption.hidden = !locationQuiz
@@ -859,4 +899,7 @@ simAnswer.onclick = () => {
   })
 }
 get('#sim-close').onclick = () => simulation.close()
-simulation.onclose = () => simBoard.replaceChildren()
+simulation.onclose = () => {
+  stopFinalMusic()
+  simBoard.replaceChildren()
+}
