@@ -1342,6 +1342,8 @@ nextQuestion.onclick = () => {
 }
 
 function resetStep() {
+  flagAnimation?.cancel()
+  flagAnimation = null
   revealedCount = 0
   paused = false
   previewing = false
@@ -1548,12 +1550,15 @@ function renderMenu(size,asked) {
 
 const segmenter = typeof Intl.Segmenter === 'function'
   ? new Intl.Segmenter('ja',{granularity:'grapheme'}) : null
+const letterInterval = 500
+let flagAnimation
 let revealedCount = 0
 let questionTimer
 let paused = false
 
 get('#stop').onclick = () => {
   clearInterval(questionTimer)
+  flagAnimation?.pause()
   paused = true
   updateControls(false)
 }
@@ -1576,22 +1581,32 @@ function updateControls(typing) {
   }
 }
 
-function revealQuestion(question,slidingFlag) {
+function revealQuestion(question,slidingFlag,fromRight) {
   const line = get('#question')
   const letters = segmenter ? Array.from(segmenter.segment(question),part => part.segment) : Array.from(question)
   function drawText() {
     line.textContent = letters.slice(0,revealedCount).join('')
     // 未表示の部分も場所を確保して、改行時に文字とボタンが動かないようにする。
     line.dataset.rest = letters.slice(revealedCount).join('')
-    if (slidingFlag) {
-      const progress = Math.max(0,revealedCount-2) / Math.max(1,letters.length-2)
-      slidingFlag.style.clipPath = 'inset(0 '+(100*(1-progress))+'% 0 0)'
+    if (!slidingFlag) return
+    if (revealedCount >= letters.length) {
+      flagAnimation?.finish()
+      slidingFlag.style.clipPath = ''
+    } else if (revealedCount < 3) {
+      slidingFlag.style.clipPath = fromRight ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)'
+    } else if (!flagAnimation) {
+      // 3文字目から最終文字まで、文字送りの間も連続して開く。
+      flagAnimation = slidingFlag.animate([
+        {clipPath:slidingFlag.style.clipPath},
+        {clipPath:'inset(0 0 0 0)'}
+      ],(letters.length-3)*letterInterval)
     }
   }
   drawText()
   const typing = !paused && revealedCount < letters.length
   updateControls(typing)
   if (!typing || !chanceBanner.hidden) return
+  if (slidingFlag && flagAnimation?.playState === 'paused') flagAnimation.play()
   questionTimer = setInterval(() => {
     revealedCount++
     drawText()
@@ -1599,7 +1614,7 @@ function revealQuestion(question,slidingFlag) {
       clearInterval(questionTimer)
       updateControls(false)
     }
-  },500)
+  },letterInterval)
 }
 
 function startRandom() {
@@ -1635,8 +1650,8 @@ function renderQuiz() {
   flagView.className = flag ? 'flag '+flag : ''
   flagView.setAttribute('aria-label',flag ? '問題の国旗' : '')
   get('#category').textContent = attack ? '特別問題' : state.deck ? 'ランダム出題' : genre.name+'　'+'★'.repeat(level+1)
-  flagView.style.clipPath = ''
-  revealQuestion(question,flag && level < 2 ? flagView : null)
+  if (!flag || level >= 2) flagView.style.clipPath = ''
+  revealQuestion(question,flag && level < 2 ? flagView : null,level === 1)
   get('#solution').hidden = !showSolution
   get('#solution').textContent = showSolution ? '答え　'+answer : ''
   get('#show-solution').textContent = showSolution ? '答えを隠す' : '答えを見る'
