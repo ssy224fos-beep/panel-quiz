@@ -10,6 +10,7 @@ const standalone = html
   .replace('/* SUCCESS */', () => read('success.base64').trim())
   .replace('/* FAILURE */', () => read('failure.base64').trim())
   .replace('/* TITLE */', () => read('title.base64').trim())
+  .replace('/* FINAL_BGM */', () => read('final.base64').trim())
   .replace('/* CUE */', () => read('question.base64').trim())
   .replace('/* CORRECT */', () => read('correct.base64').trim())
   .replace('/* INCORRECT */', () => read('incorrect.base64').trim())
