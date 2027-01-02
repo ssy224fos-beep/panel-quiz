@@ -145,12 +145,25 @@ function startImageTour(board,ready) {
   ready()
 }
 
+const locationPrompt = 'この場所はどこでしょう？'
+const locationAnswer = 'A.　西宮神社'
+function setupFinalJudge(controls,area) {
+  for (const [label,correct] of [['正解',true],['不正解',false]]) {
+    const button = document.createElement('button')
+    button.textContent = label
+    button.onclick = () => showResult(correct,area)
+    controls.append(button)
+  }
+}
+setupFinalJudge(get('#final-judge'),board)
+
 answerButton.onclick = () => {
   if (!revealing || answerButton.hidden) return
   answerButton.hidden = true
   showFullImage(board,state.size,() => {
     get('#phase').textContent = '正解発表'
-    get('main h2').textContent = '正解はこちら！'
+    get('main h2').textContent = state.setId === 'C' ? locationAnswer : '正解はこちら！'
+    get('#final-judge').hidden = state.setId !== 'C'
   })
 }
 
@@ -425,10 +438,10 @@ function resetStep() {
 
 const result = get('#result')
 result.oncancel = event => event.preventDefault()
-function showResult(correct) {
+function showResult(correct,finalBoard = null) {
   if (result.open) return
   playCue(get(correct ? '#correct-sound' : '#incorrect-sound'))
-  const question = get('#question').getBoundingClientRect()
+  const question = (finalBoard || get('#question')).getBoundingClientRect()
   result.style.top = (question.top + question.height/2)+'px'
   result.style.left = (question.left + question.width/2)+'px'
   result.setAttribute('aria-label',correct ? '正解' : '不正解')
@@ -436,6 +449,10 @@ function showResult(correct) {
   get('#failure-image').hidden = correct
   result.showModal()
   setTimeout(() => {
+    if (finalBoard) {
+      result.close()
+      return
+    }
     if (!correct && paused && state.size === 5) {
       result.close()
       resumeQuestion()
@@ -726,13 +743,14 @@ function render() {
   get('#left').textContent = '残り ' + remaining + ' 枚'
   const heading = get('main h2')
   const leaders = finished ? winners(state) : []
+  get('#final-judge').hidden = true
   finalButton.hidden = !finished
   answerButton.hidden = true
   finalButton.textContent = revealing ? '最終盤面に戻る' : '最終問題'
   get('#edit').hidden = revealing
   if (revealing) {
     get('#phase').textContent = '最終問題'
-    heading.textContent = '何の画像でしょう？'
+    heading.textContent = state.setId === 'C' ? locationPrompt : '何の画像でしょう？'
   } else if (finished) heading.textContent = leaders.map(player).join('・') + ' 優勝！'
   else if (removing) heading.textContent = state.board.every(c => !c || c===color) ?
     '全て同じ色です。自分のパネルを1枚空けてください' : '空けるパネルを選択'
@@ -793,8 +811,16 @@ const simBoard = get('#sim-board')
 const simSize = get('#sim-size')
 const simAnswer = get('#sim-answer')
 
+const simCaption = get('#sim-caption')
+const simJudge = get('#sim-judge')
+setupFinalJudge(simJudge,simBoard)
 function simulateFinal() {
   const size = Number(simSize.value)
+  const locationQuiz = size === 4 && (bankSet.value || get('input[name="question-set"]:checked').value) === 'C'
+  simCaption.hidden = !locationQuiz
+  simCaption.textContent = locationQuiz ? locationPrompt : ''
+  simJudge.hidden = true
+  simAnswer.hidden = false
   simAnswer.disabled = true
   simBoard.replaceChildren()
   simBoard.style.setProperty('--size',size)
@@ -825,7 +851,12 @@ get('#simulate').onclick = () => {
 simSize.onchange = get('#sim-again').onclick = simulateFinal
 simAnswer.onclick = () => {
   simAnswer.disabled = true
-  showFullImage(simBoard,Number(simSize.value),()=>{})
+  showFullImage(simBoard,Number(simSize.value),()=>{
+    if (simCaption.hidden) return
+    simCaption.textContent = locationAnswer
+    simAnswer.hidden = true
+    simJudge.hidden = false
+  })
 }
 get('#sim-close').onclick = () => simulation.close()
 simulation.onclose = () => simBoard.replaceChildren()
