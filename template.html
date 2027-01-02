@@ -76,9 +76,11 @@
     <input type="file" id="sim-picture" accept="image/jpeg,image/png,image/webp" hidden>
     <button id="sim-close">問題一覧に戻る</button>
   </header>
+  <div id="sim-caption" hidden></div>
   <div id="sim-board" aria-label="練習用パネル"></div>
   <footer>
     <button id="sim-again">場所を変えて再生</button>
+    <div id="sim-judge" hidden></div>
     <button id="sim-answer" disabled>正解発表</button>
   </footer>
 </dialog>
@@ -121,6 +123,7 @@
     <button id="next-question" hidden>次の問題へ</button>
     <button id="previous">問題に戻る</button>
     <button id="answer" hidden>正解発表</button>
+    <div id="final-judge" hidden></div>
     <button id="final" hidden>最終問題</button>
     <button id="edit">✎ 名前を変更</button>
     <footer>
