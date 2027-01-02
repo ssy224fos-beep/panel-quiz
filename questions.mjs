@@ -132,7 +132,7 @@ export const questionSets = {
   C: {
     size:4,
     categories:fourByFour(setC),
-    attackQuestion:['毎年1月、みんなが本殿（ほんでん）まで走って「福男（ふくおとこ）」を決める神社です。兵庫県西宮市（にしのみやし）にあって、市と同じ名前の神社はどこでしょう？','西宮神社（にしのみやじんじゃ）']
+    attackQuestion:['金ぴかのお寺、金閣寺（きんかくじ）があるのは、大阪府（おおさかふ）と京都府（きょうとふ）のどちらでしょう？','京都府（きょうとふ）']
   },
   D: {size:5, categories:[], attackQuestion:null}
 }
