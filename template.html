@@ -81,6 +81,7 @@
   <footer>
     <button id="sim-again">場所を変えて再生</button>
     <div id="sim-judge" hidden></div>
+    <button id="sim-music" hidden>BGMを再生</button>
     <button id="sim-answer" disabled>正解発表</button>
   </footer>
 </dialog>
@@ -122,6 +123,7 @@
     <div id="teams"></div>
     <button id="next-question" hidden>次の問題へ</button>
     <button id="previous">問題に戻る</button>
+    <button id="play-music" hidden>BGMを再生</button>
     <button id="answer" hidden>正解発表</button>
     <div id="final-judge" hidden></div>
     <button id="final" hidden>最終問題</button>
@@ -175,6 +177,7 @@
   <img id="success-image" alt="正解！" width="216" height="204" src="data:image/png;base64,/* SUCCESS */" hidden>
   <img id="failure-image" alt="不正解…" width="216" height="187" src="data:image/png;base64,/* FAILURE */" hidden>
 </dialog>
+<audio id="final-bgm" playsinline preload="auto" src="data:audio/mpeg;base64,/* FINAL_BGM */"></audio>
 <audio id="question-sound" playsinline preload="auto" src="data:audio/mpeg;base64,/* CUE */"></audio>
 <audio id="correct-sound" playsinline preload="auto" src="data:audio/mpeg;base64,/* CORRECT */"></audio>
 <audio id="incorrect-sound" playsinline preload="auto" src="data:audio/mpeg;base64,/* INCORRECT */"></audio>
