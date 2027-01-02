@@ -699,13 +699,17 @@ function updateControls(typing) {
   }
 }
 
-function revealQuestion(question) {
+function revealQuestion(question,slidingFlag) {
   const line = get('#question')
   const letters = segmenter ? Array.from(segmenter.segment(question),part => part.segment) : Array.from(question)
   function drawText() {
     line.textContent = letters.slice(0,revealedCount).join('')
     // 未表示の部分も場所を確保して、改行時に文字とボタンが動かないようにする。
     line.dataset.rest = letters.slice(revealedCount).join('')
+    if (slidingFlag) {
+      const progress = Math.max(0,revealedCount-2) / Math.max(1,letters.length-2)
+      slidingFlag.style.clipPath = 'inset(0 '+(100*(1-progress))+'% 0 0)'
+    }
   }
   drawText()
   const typing = !paused && revealedCount < letters.length
@@ -754,7 +758,8 @@ function renderQuiz() {
   flagView.className = flag ? 'flag '+flag : ''
   flagView.setAttribute('aria-label',flag ? '問題の国旗' : '')
   get('#category').textContent = attack ? '特別問題' : state.deck ? 'ランダム出題' : genre.name+'　'+'★'.repeat(level+1)
-  revealQuestion(question)
+  flagView.style.clipPath = ''
+  revealQuestion(question,flag && level < 2 ? flagView : null)
   get('#solution').hidden = !showSolution
   get('#solution').textContent = showSolution ? '答え　'+answer : ''
   get('#show-solution').textContent = showSolution ? '答えを隠す' : '答えを見る'
