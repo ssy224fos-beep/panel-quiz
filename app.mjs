@@ -704,7 +704,16 @@ function updateControls(typing) {
   }
 }
 
-function revealQuestion(question,slidingFlag,fromRight) {
+const flagWipes = [
+  ['inset(0 100% 0 0)','inset(0 0 0 0)'],
+  ['inset(0 0 0 100%)','inset(0 0 0 0)'],
+  // 同じ頂点数のまま対角線を左上から右下へ動かす。
+  ['polygon(0 0,0 0,0 0,0 0,0 0)',
+   'polygon(0 0,100% 0,100% 0,0 100%,0 100%)',
+   'polygon(0 0,100% 0,100% 100%,100% 100%,0 100%)']
+]
+
+function revealQuestion(question,slidingFlag,wipe) {
   const line = get('#question')
   const letters = segmenter ? Array.from(segmenter.segment(question),part => part.segment) : Array.from(question)
   function drawText() {
@@ -716,13 +725,10 @@ function revealQuestion(question,slidingFlag,fromRight) {
       flagAnimation?.finish()
       slidingFlag.style.clipPath = ''
     } else if (revealedCount < 3) {
-      slidingFlag.style.clipPath = fromRight ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)'
+      slidingFlag.style.clipPath = wipe[0]
     } else if (!flagAnimation) {
       // 3文字目から最終文字まで、文字送りの間も連続して開く。
-      flagAnimation = slidingFlag.animate([
-        {clipPath:slidingFlag.style.clipPath},
-        {clipPath:'inset(0 0 0 0)'}
-      ],(letters.length-3)*letterInterval)
+      flagAnimation = slidingFlag.animate(wipe.map(clipPath=>({clipPath})),(letters.length-3)*letterInterval)
     }
   }
   drawText()
@@ -773,8 +779,8 @@ function renderQuiz() {
   flagView.className = flag ? 'flag '+flag : ''
   flagView.setAttribute('aria-label',flag ? '問題の国旗' : '')
   get('#category').textContent = attack ? '特別問題' : state.deck ? 'ランダム出題' : genre.name+'　'+'★'.repeat(level+1)
-  if (!flag || level >= 2) flagView.style.clipPath = ''
-  revealQuestion(question,flag && level < 2 ? flagView : null,level === 1)
+  if (!flag || !flagWipes[level]) flagView.style.clipPath = ''
+  revealQuestion(question,flag && flagWipes[level] ? flagView : null,flagWipes[level])
   get('#solution').hidden = !showSolution
   get('#solution').textContent = showSolution ? '答え　'+answer : ''
   get('#show-solution').textContent = showSolution ? '答えを隠す' : '答えを見る'
